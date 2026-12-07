@@ -68,7 +68,7 @@ export default defineConfig({
 		'/now': '/blog/uses',
 	},
 	build: {
-		inlineStylesheets: 'auto',
+		inlineStylesheets: 'always',
 	},
 	// Prefetch every internal link as soon as it enters the viewport, so
 	// navigation serves the next page from memory instead of the network.

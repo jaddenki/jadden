@@ -39,6 +39,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 					class="gallery-image gallery-poster"
 					alt=""
 					loading={index < 3 ? "eager" : "lazy"}
+					fetchpriority={index < 2 ? "high" : undefined}
 					decoding="async"
 					style={`aspect-ratio: ${item.aspectRatio};`}
 				/>}

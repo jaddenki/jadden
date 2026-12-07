@@ -25,6 +25,7 @@ declare global {
 }
 
 const config = { ...DEFAULTS }
+const bytes = new Map<string, Promise<ArrayBuffer>>()
 const buffers = new Map<string, Promise<AudioBuffer>>()
 let context: AudioContext | null = null
 let muted = false
@@ -35,16 +36,25 @@ const getContext = () => {
 	return context
 }
 
+// Fetching needs no AudioContext, so it can happen before a gesture.
+const loadBytes = (src: string) => {
+	const cached = bytes.get(src)
+	if (cached) return cached
+
+	const pending = fetch(src).then((response) => {
+		if (!response.ok) throw new Error(`Unable to load hover sound: ${response.status}`)
+		return response.arrayBuffer()
+	})
+
+	bytes.set(src, pending)
+	return pending
+}
+
 const loadBuffer = (src: string) => {
 	const cached = buffers.get(src)
 	if (cached) return cached
 
-	const pending = fetch(src)
-		.then((response) => {
-			if (!response.ok) throw new Error(`Unable to load hover sound: ${response.status}`)
-			return response.arrayBuffer()
-		})
-		.then((data) => getContext().decodeAudioData(data))
+	const pending = loadBytes(src).then((data) => getContext().decodeAudioData(data.slice(0)))
 
 	buffers.set(src, pending)
 	return pending
@@ -63,8 +73,9 @@ const play = async (element?: HTMLElement | null) => {
 	if (now - lastPlayedAt < cooldownMs) return
 	lastPlayedAt = now
 
-	const audioContext = getContext()
-	if (audioContext.state !== 'running') return
+	// The context only exists after a click or key press.
+	const audioContext = context
+	if (!audioContext || audioContext.state !== 'running') return
 
 	try {
 		const src = element?.dataset.hoverSoundSrc || config.src
@@ -131,5 +142,7 @@ document.addEventListener('pointerdown', armAudio, { once: true, capture: true }
 document.addEventListener('keydown', armAudio, { once: true, capture: true })
 
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-	void loadBuffer(config.src).catch(() => {})
+	const prefetch = () => void loadBytes(config.src).catch(() => {})
+	if ('requestIdleCallback' in window) requestIdleCallback(prefetch)
+	else setTimeout(prefetch, 1000)
 }

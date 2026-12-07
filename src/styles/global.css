@@ -1318,9 +1318,14 @@ main {
     color: #00e5ff;
 }
 
+/* Darker pink in light mode passes 4.5:1 contrast on white. */
 .content .word-pink {
-    color: #ff339e;
+    color: #e30077;
     text-decoration: none;
+}
+
+[data-theme="dark"] .content .word-pink {
+    color: #ff339e;
 }
 
 .content a.word-pink:is(:hover, :focus-visible) {
