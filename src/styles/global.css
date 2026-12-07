@@ -854,8 +854,7 @@ footer .webring-link {
     text-decoration: none;
 }
 
-.uses-list,
-.liking-list {
+.uses-list {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -901,91 +900,6 @@ footer .webring-link {
 .uses-link {
     color: var(--text);
     text-decoration: none;
-}
-
-.liking-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-}
-
-.liking-month {
-    margin: 0 0 0.5rem 0;
-    color: var(--muted);
-}
-
-.liking-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.liking-item:last-child {
-    margin-bottom: 0;
-}
-
-.liking-thumb {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 3px;
-    display: block;
-}
-
-.liking-thumb-placeholder {
-    width: 56px;
-    flex-shrink: 0;
-}
-
-.liking-text-icon {
-    width: 1em;
-    height: 1em;
-    flex-shrink: 0;
-    color: currentColor;
-    font-size: inherit;
-}
-
-.liking-thumb.is-favicon {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    border-radius: 0;
-}
-
-.liking-body {
-    min-width: 0;
-    flex: 1;
-}
-
-.liking-text {
-    margin: 0;
-    color: var(--text);
-    line-height: 1.45;
-}
-
-.liking-channel {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    margin: 0.2rem 0 0;
-    color: var(--muted);
-}
-
-.liking-channel a {
-    font-size: inherit;
-    text-decoration: none;
-}
-
-.liking-link {
-    color: var(--text);
-    text-decoration: none;
-    border-bottom: 1px solid var(--muted);
-}
-
-.liking-link:hover {
-    border-bottom-color: var(--text);
 }
 
 .liking-empty {
