@@ -1,0 +1,27 @@
+<script>
+    // Pixel trail after play.jam.ms: small squares drop under the cursor and
+    // vanish. On/off only, no fades. They sit behind all page content.
+    // Only about one in ten cells gets a square, in a studio color.
+    const studio = ["#f5fe37", "#ff339e", "#0064f6"];
+    const RARE = 0.1;
+    const SIZE = 8;
+    const LIFE = 350;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let last = { x: -999, y: -999 };
+
+    addEventListener("pointermove", (event) => {
+        if (event.pointerType !== "mouse" || reduce.matches) return;
+        const x = Math.floor(event.clientX / SIZE) * SIZE;
+        const y = Math.floor(event.clientY / SIZE) * SIZE;
+        if (x === last.x && y === last.y) return;
+        last = { x, y };
+        if (Math.random() >= RARE) return;
+        const color = studio[Math.floor(Math.random() * studio.length)];
+        const pixel = document.createElement("div");
+        pixel.className = "pixel-trail";
+        pixel.style.cssText = `left:${x}px;top:${y}px;background:${color}`;
+        document.body.append(pixel);
+        setTimeout(() => pixel.remove(), LIFE);
+    });
+</script>
+

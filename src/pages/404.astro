@@ -1,0 +1,23 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import CornerNav from "../components/CornerNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { SITE_TITLE } from "../consts";
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <BaseHead title={`404 ${SITE_TITLE}`} description="Nothing here." />
+        <meta name="robots" content="noindex" />
+    </head>
+    <body>
+        <CornerNav />
+        <main class="homepage-container">
+            <div class="content">
+                <p>Nothing here. <a href="/">Go home</a>.</p>
+            </div>
+        </main>
+        <SiteFooter />
+    </body>
+</html>

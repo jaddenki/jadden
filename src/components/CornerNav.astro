@@ -1,14 +1,14 @@
 ---
 import AccentToggle from "./AccentToggle.astro";
 import GridToggle from "./GridToggle.astro";
-import Pixels from "./Pixels.astro";
+import PixelTrail from "./PixelTrail.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import WebringNav from "./WebringNav.astro";
 
 type NavKey = "home" | "about" | "blog";
 
 interface Props {
-	current: NavKey;
+	current?: NavKey;
 }
 
 const { current } = Astro.props;
@@ -20,8 +20,14 @@ const links: { key: NavKey; label: string; href: string; shortcut: string }[] = 
 ];
 ---
 
-<Pixels />
+<PixelTrail />
 <GridToggle />
+{current !== "blog" && (
+	<button type="button" class="theme-toggle randomize-toggle" aria-keyshortcuts="R">
+		<span class="nav-shortcut">(R)</span>&nbsp;Randomize
+		<span class="randomize-hint" aria-hidden="true" hidden>btw u can drag the text too</span>
+	</button>
+)}
 <nav class="corner-nav" aria-label="Primary">
 	<button
 		type="button"
@@ -59,6 +65,8 @@ const links: { key: NavKey; label: string; href: string; shortcut: string }[] = 
 </nav>
 
 <script>
+	import "../lib/dragBlocks";
+
 	const routes: Record<string, string> = { h: "/", a: "/about", b: "/blog" };
 
 	document.addEventListener("keydown", (event) => {

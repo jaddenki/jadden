@@ -4,7 +4,6 @@ import CornerNav from "../components/CornerNav.astro";
 import HoverPreviewLink from "../components/HoverPreviewLink.astro";
 import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
-import Signature from "../components/Signature.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import projectMedia from "../data/projects.json";
@@ -197,28 +196,46 @@ const formatDate = (date: string) => {
         <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
     </head>
     <body>
+        <script is:inline>
+            // Shown sections stay open while moving between pages. A reload starts fresh.
+            (function () {
+                var root = document.documentElement;
+                root.setAttribute("data-collapsible", "");
+                try {
+                    var nav = performance.getEntriesByType("navigation")[0];
+                    if (nav && nav.type === "reload") {
+                        ["info", "contact", "work"].forEach(function (name) {
+                            sessionStorage.removeItem("shown-" + name);
+                        });
+                    }
+                    if (sessionStorage.getItem("shown-info")) root.setAttribute("data-shown-info", "");
+                    if (sessionStorage.getItem("shown-contact")) root.setAttribute("data-shown-contact", "");
+                    if (sessionStorage.getItem("shown-work")) root.setAttribute("data-shown-work", "");
+                } catch (e) {}
+            })();
+        </script>
         <CornerNav current="home" />
-        <div class="home-signature" aria-hidden="true">
-            <Signature />
-        </div>
         <main class="homepage-container home">
             <div class="content">
                 <h1 class="hero-intro">
-                    Jadden Picardal <span class="email">(she/her)</span> is a designer and engineer.
+                    Jadden Picardal <span class="email">(she/her)</span> is a <span class="word-pink">designer</span> and <span class="word-blue">engineer</span>.
                 </h1>
                 <p>
                     She loves <HoverPreviewLink
-                        class="plain-preview"
+                        class="plain-preview word-blue"
                         previewText="she is studying Computer Engineering at Purdue"
                     >computers</HoverPreviewLink> and <HoverPreviewLink
                         href="https://x.com/igarakii/status/2034432270375801233"
+                        class="word-pink"
                         target="_blank"
                         previewText="my showreel"
                     >videos</HoverPreviewLink>.<br />
-                    Somehow, a love for design is a consequence of this.
+                    Somehow, a love for <span class="word-mark">design</span> is a consequence of this.
                 </p>
-                <p class="home-now">
-                    Currently, founding design engineer at <span class="nowrap"><InlineAvatar
+                <div class="reveal" data-reveal="info">
+                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="I"><span class="nav-shortcut reveal-shortcut">(I)&nbsp;</span>Info<span class="reveal-arrow"></span></button>
+                <p class="home-now reveal-content">
+                    Currently, founding <span class="word-mark">design engineer</span> at <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/u/107880645?v=4"
                         alt=""
                         width={20}
@@ -230,7 +247,7 @@ const formatDate = (date: string) => {
                         previewSrc="/img/previews/infisical.webp"
                         previewAlt="Infisical homepage"
                     >Infisical</HoverPreviewLink>.</span><br />
-                    Making videos and video games with <span class="nowrap"><InlineAvatar
+                    Making <span class="word-pink">videos</span> and <span class="word-pink">video games</span> with <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/fruitjamms"
                         alt=""
                         width={20}
@@ -242,7 +259,7 @@ const formatDate = (date: string) => {
                         previewSrc="/img/previews/jamms.webp"
                         previewAlt="jam.ms preview"
                     >jamms</HoverPreviewLink>.</span><br />
-                    Previously, motion and web at <span class="nowrap"><InlineAvatar
+                    Previously, <span class="word-blue">motion</span> and <span class="word-blue">web</span> at <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/u/142772763?v=4"
                         alt=""
                         width={20}
@@ -256,8 +273,11 @@ const formatDate = (date: string) => {
                         previewWidth={228}
                     >lowercase</HoverPreviewLink>.</span>
                 </p>
-                <p>
-                    Inquiries: <span class="email">jadden [at] jam [dot] ms</span><br />
+                </div>
+                <div class="reveal" data-reveal="contact">
+                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="C"><span class="nav-shortcut reveal-shortcut">(C)&nbsp;</span>Contact<span class="reveal-arrow"></span></button>
+                <p class="reveal-content">
+                    Inquiries: <span class="word-pink">jadden [at] jam [dot] ms</span><br />
                     <HoverPreviewLink
                         href="https://github.com/jaddenki"
                         target="_blank"
@@ -277,9 +297,11 @@ const formatDate = (date: string) => {
                         previewText="@igarakii ↗">Twitter</HoverPreviewLink
                     >
                 </p>
+                </div>
 
-                <section class="work" aria-label="Work">
-                    <p class="section-label">Work</p>
+                <section class="work reveal" data-reveal="work" aria-label="Work">
+                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="W"><span class="nav-shortcut reveal-shortcut">(W)&nbsp;</span>Work<span class="reveal-arrow"></span></button>
+                    <div class="reveal-content">
                     <ul class="layers">
                         {projectList.map((project) => {
                             const images = project.previewSrcs ?? (project.previewSrc ? [project.previewSrc] : undefined);
@@ -314,6 +336,7 @@ const formatDate = (date: string) => {
                             );
                         })}
                     </ul>
+                    </div>
                 </section>
             </div>
             <ImageGrid items={projects} />
@@ -334,6 +357,40 @@ const formatDate = (date: string) => {
                 },
                 { passive: true },
             );
+
+            // Hovering a label opens or closes its section. Taps and keys toggle too.
+            const toggles: Record<string, () => void> = {};
+            for (const label of document.querySelectorAll<HTMLButtonElement>(".reveal-label")) {
+                const section = label.closest<HTMLElement>(".reveal");
+                const name = section?.dataset.reveal;
+                if (!section || !name) continue;
+                const shown = () => document.documentElement.hasAttribute(`data-shown-${name}`);
+                label.setAttribute("aria-expanded", String(shown()));
+                const toggle = () => {
+                    const open = !shown();
+                    document.documentElement.toggleAttribute(`data-shown-${name}`, open);
+                    label.setAttribute("aria-expanded", String(open));
+                    try {
+                        if (open) sessionStorage.setItem(`shown-${name}`, "1");
+                        else sessionStorage.removeItem(`shown-${name}`);
+                    } catch {}
+                };
+                toggles[label.getAttribute("aria-keyshortcuts")?.toLowerCase() ?? ""] = toggle;
+                const hover = matchMedia("(hover: hover)");
+                label.addEventListener("mouseenter", toggle);
+                // A mouse already toggled on hover; keyboard clicks have detail 0.
+                label.addEventListener("click", (event) => {
+                    if (hover.matches && event.detail !== 0) return;
+                    toggle();
+                });
+            }
+
+            document.addEventListener("keydown", (event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) return;
+                const target = event.target as HTMLElement | null;
+                if (target?.isContentEditable || target?.closest("input, textarea, select")) return;
+                toggles[event.key.toLowerCase()]?.();
+            });
 
             // Hovering a work row scrolls its video into view and lights it up.
             const grid = document.querySelector<HTMLElement>(".gallery-grid");
