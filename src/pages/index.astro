@@ -1,9 +1,10 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import CornerNav from "../components/CornerNav.astro";
-import { HoverPreviewLink } from "../components/HoverPreviewLink";
+import HoverPreviewLink from "../components/HoverPreviewLink.astro";
 import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
+import Signature from "../components/Signature.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import projectMedia from "../data/projects.json";
@@ -169,6 +170,15 @@ const projectList = [
         previewText: "Steam ↗",
         tag: "Game",
     },
+    {
+        name: "ETea",
+        date: "2024-12",
+        previewSrc: "/img/previews/etea-exhibition.webp",
+        previewAlt: "People playing ETea in a gallery, sketches on the wall",
+        previewWidth: 160,
+        previewHeight: 120,
+        tag: "Exhibition",
+    },
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 const formatDate = (date: string) => {
@@ -182,217 +192,178 @@ const formatDate = (date: string) => {
 <html lang="en">
     <head>
         <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-        <link rel="preload" as="image" href={projects[0].poster} media="(min-width: 769px)" />
     </head>
     <body>
         <CornerNav current="home" />
-        <main class="homepage-container">
-            <div class="content text-reveal">
-                <p style="--reveal-order: 0">
-                    Hi, I'm Jadden Picardal <span class="email">(she/her)</span>
-                </p>
-                <!-- span class="email">jadden [at] jam [dot] ms</span> -->
-                <p style="--reveal-order: 1">
-                    I'm a programmer and designer, studying computer engineering
-                    at{" "}
-                    <HoverPreviewLink
-                        client:visible
-                        href="https://www.purdue.edu/"
-                        target="_blank"
-                        previewSrc="/img/previews/purdue.webp"
-                        previewAlt="Purdue">Purdue</HoverPreviewLink
-                    >
-                    {" "}
-                    <span class="inline-text">(Fall 2026)</span>
-                </p>
-                <p style="--reveal-order: 2">
-                    I love {""}
-                    <HoverPreviewLink
-                        client:visible
+        <div class="home-signature" aria-hidden="true">
+            <Signature />
+        </div>
+        <main class="homepage-container home">
+            <div class="content">
+                <h1 class="hero-intro">
+                    Jadden Picardal <span class="email">(she/her)</span> is a designer and engineer.
+                </h1>
+                <p>
+                    She loves <HoverPreviewLink
+                        class="plain-preview"
+                        previewText="she is studying Computer Engineering at Purdue"
+                    >computers</HoverPreviewLink> and <HoverPreviewLink
                         href="https://x.com/igarakii/status/2034432270375801233"
                         target="_blank"
                         previewText="my showreel"
-                    >
-                        motion design
-                    </HoverPreviewLink>
-                    {""} and making things move
+                    >videos</HoverPreviewLink>.<br />
+                    Somehow, a love for design is a consequence of this.
                 </p>
-
-                <p style="--reveal-order: 2">
-                    I'm a design engineer at <InlineAvatar
+                <p class="home-now">
+                    Currently, founding design engineer at <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/u/107880645?v=4"
                         alt=""
                         width={20}
                         height={20}
                         class="inline-avatar inline-avatar-ring"
                     /><HoverPreviewLink
-                        client:visible
                         href="https://infisical.com"
                         target="_blank"
-                        data-studio="infisical"
                         previewSrc="/img/previews/infisical.webp"
                         previewAlt="Infisical homepage"
-                    >Infisical</HoverPreviewLink> & I'm making corners of the world wide web stick with <InlineAvatar
+                    >Infisical</HoverPreviewLink>.</span><br />
+                    Making videos and video games with <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/fruitjamms"
                         alt=""
                         width={20}
                         height={20}
                         class="inline-avatar"
                     /><HoverPreviewLink
-                        client:visible
                         href="https://jam.ms"
                         target="_blank"
-                        data-studio="jamms"
                         previewSrc="/img/previews/jamms.webp"
                         previewAlt="jam.ms preview"
-                    >jamms</HoverPreviewLink>
-                    <br />
-                    Previously, I did motion + web with <InlineAvatar
+                    >jamms</HoverPreviewLink>.</span><br />
+                    Previously, motion and web at <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/u/142772763?v=4"
                         alt=""
                         width={20}
                         height={20}
                         class="inline-avatar"
                     /><HoverPreviewLink
-                        client:visible
                         href="https://lowercase.club"
                         target="_blank"
-                        data-studio="lowercase"
-                        previewText="lowercase.club ↗"
-                    >lowercase</HoverPreviewLink>
+                        previewSrc="/img/previews/lowercase-og.webp"
+                        previewAlt="lowercase, an engineering-first design studio"
+                        previewWidth={228}
+                    >lowercase</HoverPreviewLink>.</span>
                 </p>
-
-                <!-- <p>
-                    I'm also the Comms Lead and a Designer
-                    at <InlineAvatar
-                        src="https://www.google.com/s2/favicons?domain=purduehackers.com&sz=64"
-                        alt=""
-                        width={20}
-                        height={20}
-                        class="inline-avatar inline-avatar-invert-dark"
-                    />
+                <p>
+                    Inquiries: <span class="email">jadden [at] jam [dot] ms</span><br />
                     <HoverPreviewLink
-                        client:visible
-                        href="https://purduehackers.com/"
-                        target="_blank"
-                        previewSrc="/img/previews/ph.webp"
-                        previewAlt="purduehackers.com preview"
-                    >Purdue Hackers</HoverPreviewLink>, a the coolest community of makers on campus
-                </p> -->
-
-                <p style="--reveal-order: 2">
-                    For project inquiries: <span class="email"
-                        >jadden [at] jam [dot] ms</span
-                    ><br />
-                    <span class="email">I'm booked for Q3, booking for Q4</span>
-                </p>
-
-                <p style="--reveal-order: 3">
-                    Links... <HoverPreviewLink
-                        client:visible
                         href="https://github.com/jaddenki"
                         target="_blank"
                         previewText="@jaddenki ↗">GitHub</HoverPreviewLink
                     >, <HoverPreviewLink
-                        client:visible
                         href="https://www.linkedin.com/in/jadden-picardal"
                         target="_blank"
                         previewText="jadden-picardal ↗"
                         >LinkedIn</HoverPreviewLink
                     >, <HoverPreviewLink
-                        client:visible
                         href="https://www.are.na/jadden-picardal/jadden-picardal-s0qvounprtc"
                         target="_blank"
                         previewText="Jadden Picardal ↗">Are.na</HoverPreviewLink
                     >, <HoverPreviewLink
-                        client:visible
                         href="https://x.com/igarakii"
                         target="_blank"
                         previewText="@igarakii ↗">Twitter</HoverPreviewLink
                     >
                 </p>
-                <p style="--reveal-order: 5">
-                    Feel free to scroll through my selected works <br /> Here are
-                    some other links to other projects:
-                </p>
-                <ul class="project-list" style="--reveal-order: 5">
-                    {projectList.map((project) => {
-                        const hasPreview = project.previewSrc || project.previewSrcs || project.previewText;
-                        return (
-                            <li data-grid-index={project.gridIndex} data-studio={project.studio}>
-                                <span class="project-date">{formatDate(project.date)}</span>
-                                {!hasPreview ? (
-                                    project.href ? (
-                                        <a href={project.href} target="_blank">{project.name}</a>
-                                    ) : (
-                                        <span class="project-name">{project.name}</span>
-                                    )
-                                ) : (
-                                    <HoverPreviewLink
-                                        client:visible
-                                        href={project.href}
-                                        target="_blank"
-                                        previewSrc={project.previewSrc}
-                                        previewSrcs={project.previewSrcs}
-                                        previewAlt={project.previewAlt}
-                                        previewText={project.previewText}
-                                    >
-                                        {project.name}
-                                    </HoverPreviewLink>
-                                )}
-                                <span class="project-tag">{project.tag}</span>
-                            </li>
-                        );
-                    })}
-                </ul>
-                <p style="--reveal-order: 7">
-                    And the list goes on... remind me to add more...
-                </p>
-            </div>
 
+                <section class="work" aria-label="Work">
+                    <p class="section-label">Work</p>
+                    <ul class="layers">
+                        {projectList.map((project) => {
+                            const images = project.previewSrcs ?? (project.previewSrc ? [project.previewSrc] : undefined);
+                            return (
+                                <li
+                                    class="layer"
+                                    data-grid-index={project.gridIndex}
+                                    data-warm={images?.join(",")}
+                                >
+                                    <span class="layer-date">{formatDate(project.date)}</span>
+                                    {project.gridIndex !== undefined ? (
+                                        project.href ? (
+                                            <a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a>
+                                        ) : (
+                                            <a>{project.name}</a>
+                                        )
+                                    ) : (
+                                        <HoverPreviewLink
+                                            href={project.href}
+                                            target={project.href ? "_blank" : undefined}
+                                            previewSrc={images?.length === 1 ? images[0] : undefined}
+                                            previewSrcs={images && images.length > 1 ? images : undefined}
+                                            previewAlt={project.previewAlt}
+                                            previewWidth={project.previewWidth}
+                                            previewHeight={project.previewHeight}
+                                            previewScale={2}
+                                            previewText={images ? undefined : project.previewText}
+                                        >{project.name}</HoverPreviewLink>
+                                    )}
+                                    <span class="layer-tag">{project.tag}</span>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            </div>
             <ImageGrid items={projects} />
         </main>
 
         <SiteFooter />
         <script>
+            // Wheel anywhere scrolls the gallery, unless the bio column can scroll.
             document.addEventListener(
                 "wheel",
-                (e) => {
-                    const gallery =
-                        document.querySelector<HTMLElement>(
-                            ".projects-gallery",
-                        );
+                (event) => {
+                    const gallery = document.querySelector<HTMLElement>(".projects-gallery");
                     if (!gallery) return;
-                    if (e.target instanceof Node && gallery.contains(e.target))
-                        return;
-                    gallery.scrollBy({ top: e.deltaY, behavior: "auto" });
+                    const column = event.target instanceof Element ? event.target.closest<HTMLElement>(".content") : null;
+                    if (column && column.scrollHeight > column.clientHeight) return;
+                    if (event.target instanceof Node && gallery.contains(event.target)) return;
+                    gallery.scrollBy({ top: event.deltaY, behavior: "auto" });
                 },
                 { passive: true },
             );
-        </script>
-        <script>
-            const items = document.querySelectorAll<HTMLElement>(
-                ".project-list li[data-grid-index]",
-            );
+
+            // Hovering a work row scrolls its video into view and lights it up.
+            const grid = document.querySelector<HTMLElement>(".gallery-grid");
             const tiles = document.querySelectorAll<HTMLElement>(".gallery-grid > *");
-            const gallery = document.querySelector(".gallery-grid");
-
-            const clearGrid = () => {
-                gallery?.classList.remove("grid-dimmed");
-                tiles.forEach((tile) => tile.classList.remove("grid-highlight"));
-            };
-
-            items.forEach((item) => {
-                const link = item.querySelector("a, .project-name");
-                const index = Number(item.dataset.gridIndex);
-                if (!link || !Number.isFinite(index)) return;
-                link.addEventListener("mouseenter", () => {
-                    gallery?.classList.add("grid-dimmed");
-                    tiles[index]?.classList.add("grid-highlight");
-                    tiles[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
+            for (const row of document.querySelectorAll<HTMLElement>(".layer[data-grid-index]")) {
+                const tile = tiles[Number(row.dataset.gridIndex)];
+                if (!tile) continue;
+                row.addEventListener("mouseenter", () => {
+                    grid?.classList.add("grid-dimmed");
+                    tile.classList.add("grid-highlight");
+                    tile.scrollIntoView({ behavior: "smooth", block: "center" });
                 });
-                link.addEventListener("mouseleave", clearGrid);
-            });
+                row.addEventListener("mouseleave", () => {
+                    grid?.classList.remove("grid-dimmed");
+                    tile.classList.remove("grid-highlight");
+                });
+            }
+
+            // Warm the image previews so they show the instant a row is hovered.
+            const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+            if (window.matchMedia("(hover: hover)").matches && !saveData) {
+                const warm = () => {
+                    for (const row of document.querySelectorAll<HTMLElement>("[data-warm]")) {
+                        for (const url of (row.dataset.warm ?? "").split(",").filter(Boolean)) {
+                            const hint = document.createElement("link");
+                            hint.rel = "prefetch";
+                            hint.href = url;
+                            document.head.append(hint);
+                        }
+                    }
+                };
+                window.addEventListener("load", () => setTimeout(warm, 1000), { once: true });
+            }
         </script>
     </body>
 </html>

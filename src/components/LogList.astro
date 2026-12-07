@@ -31,11 +31,10 @@ const rows = entries.map((entry) => ({
 	stamp: formatStamp(entry.loggedAt),
 }));
 
-let order = 0;
 ---
 
 <section class="log-section" aria-label="Log">
-	<p class="section-heading reveal" style={`--reveal-order: ${order++}`}>
+	<p class="section-heading">
 		One message a day about what I did, pulled from my{" "}
 		<a class="liking-source" href={sourceUrl} target="_blank" rel="noopener noreferrer">Are.na</a>.
 	</p>
@@ -44,7 +43,7 @@ let order = 0;
 		rows.length === 0 ? (
 			<p class="liking-empty">Nothing logged yet.</p>
 		) : (
-			<ul class="uses-list log-list reveal" style={`--reveal-order: ${order++}`}>
+			<ul class="uses-list log-list">
 				{rows.map((entry) => (
 					<li class="log-item">
 						<time class="log-when" datetime={entry.loggedAt}>{entry.stamp}</time>
@@ -84,9 +83,8 @@ let order = 0;
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr);
 		align-items: start;
-		gap: 1rem;
-		margin-bottom: 0.85rem;
-		line-height: 1.35;
+		column-gap: var(--inner-gap);
+		margin-bottom: var(--line);
 	}
 
 	.log-item:last-child {
@@ -120,7 +118,7 @@ let order = 0;
 		display: block;
 		width: 100%;
 		height: auto;
-		margin-top: 0.45rem;
+		margin-top: calc(var(--line) / 2);
 		border-radius: 3px;
 	}
 

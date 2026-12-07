@@ -1,0 +1,30 @@
+<div class="grid-overlay" aria-hidden="true">
+    {Array.from({ length: 12 }, () => <span class="grid-overlay-col"></span>)}
+</div>
+<button type="button" class="theme-toggle grid-toggle" aria-pressed="false">
+    <span class="grid-shortcut">(G)</span>&nbsp;Grid
+</button>
+<script is:inline>
+    (() => {
+        const root = document.documentElement;
+        const button = document.querySelector(".grid-toggle");
+        const set = (on) => {
+            root.toggleAttribute("data-grid", on);
+            button.setAttribute("aria-pressed", String(on));
+            try {
+                if (on) sessionStorage.setItem("grid", "1");
+                else sessionStorage.removeItem("grid");
+            } catch {}
+        };
+        try {
+            if (sessionStorage.getItem("grid")) set(true);
+        } catch {}
+        button.addEventListener("click", () => set(!root.hasAttribute("data-grid")));
+        document.addEventListener("keydown", (event) => {
+            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) return;
+            const target = event.target;
+            if (target?.isContentEditable || target?.closest?.("input, textarea, select")) return;
+            if (event.key.toLowerCase() === "g") set(!root.hasAttribute("data-grid"));
+        });
+    })();
+</script>

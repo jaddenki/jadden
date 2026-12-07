@@ -5,7 +5,6 @@ import CornerNav from "./CornerNav.astro";
 import SiteFooter from "./SiteFooter.astro";
 import { SITE_TITLE } from "../consts";
 import { formatIndexDate, formatPostDate, getIndex, type BlogPost } from "../lib/blog";
-import "@fontsource-variable/lora/wght.css";
 import "../styles/global.css";
 
 interface Props {
@@ -34,7 +33,6 @@ const sections = [
 	{ label: "Lists", entries: lists, dated: false },
 	{ label: undefined, entries: posts, dated: true },
 ].filter((section) => section.entries.length > 0);
-let order = 0;
 ---
 
 <!doctype html>
@@ -56,20 +54,22 @@ let order = 0;
 			<nav class="blog-index" aria-label="Posts">
 				{
 					sections.map((section) => (
-						<div class="blog-index-section">
+						<div class:list={["blog-index-section", { "is-undated": !section.dated }]}>
 							{section.label && (
-								<p class="blog-index-label reveal" style={`--reveal-order: ${order++}`}>
+								<p class="blog-index-label">
 									{section.label}
 								</p>
 							)}
 							<ul class="blog-index-list">
 								{section.entries.map((entry) => (
-									<li class="blog-index-item reveal" style={`--reveal-order: ${order++}`} data-href={`/blog/${entry.id}`} data-current={entry.id === id ? "" : undefined}>
-										<span class="blog-index-date">
-											{section.dated && entry.date && (
-												<time datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
-											)}
-										</span>
+									<li class="blog-index-item" data-href={`/blog/${entry.id}`} data-current={entry.id === id ? "" : undefined}>
+										{section.dated && (
+											<span class="blog-index-date">
+												{entry.date && (
+													<time datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
+												)}
+											</span>
+										)}
 										<a
 											href={`/blog/${entry.id}`}
 											class:list={["blog-index-link", { "is-current": entry.id === id }]}
@@ -138,7 +138,6 @@ let order = 0;
 
 			const post = document.querySelector<HTMLElement>(".blog-post");
 			const items = [...document.querySelectorAll<HTMLElement>(".blog-index-item")];
-			const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 			// Remember where each post was left off. The post scrolls itself on
 			// desktop; on mobile the window does.
@@ -182,7 +181,7 @@ let order = 0;
 				// The post is its own scroll container on desktop, so arrows need routing to it.
 				if (arrow && post && post.scrollHeight > post.clientHeight) {
 					e.preventDefault();
-					post.scrollBy({ top: arrow * 100, behavior: reducedMotion.matches || e.repeat ? "auto" : "smooth" });
+					post.scrollBy({ top: arrow * 100, behavior: "auto" });
 					return;
 				}
 

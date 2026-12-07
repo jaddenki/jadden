@@ -1,5 +1,7 @@
 ---
 import AccentToggle from "./AccentToggle.astro";
+import GridToggle from "./GridToggle.astro";
+import Pixels from "./Pixels.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import WebringNav from "./WebringNav.astro";
 
@@ -18,6 +20,8 @@ const links: { key: NavKey; label: string; href: string; shortcut: string }[] = 
 ];
 ---
 
+<Pixels />
+<GridToggle />
 <nav class="corner-nav" aria-label="Primary">
 	<button
 		type="button"

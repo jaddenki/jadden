@@ -14,11 +14,10 @@ const groups = [
 	{ label: "Previously read", items: links.filter((item) => !item.toRead) },
 ];
 
-let order = 0;
 ---
 
 <section class="reading-section" aria-label="Reading list">
-	<p class="section-heading reveal" style={`--reveal-order: ${order++}`}>
+	<p class="section-heading">
 		Pulled from my{" "}
 		<a class="liking-source" href={sourceUrl} target="_blank" rel="noopener noreferrer">Curius</a>.
 		Not recommendations, and saving something doesn't mean I agree with it. It's just how I keep
@@ -28,7 +27,7 @@ let order = 0;
 	<div class="uses-sections">
 		{
 			groups.map((group) => (
-				<div class="reveal" style={`--reveal-order: ${order++}`}>
+				<div >
 					<p class="uses-section-title">{group.label}</p>
 					{group.items.length ? (
 						<ul class="uses-list">

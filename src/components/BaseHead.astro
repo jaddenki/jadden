@@ -34,23 +34,6 @@ const { title, description } = Astro.props;
 		e.preventDefault();
 		window.toggleAccent();
 	});
-
-	// Repeat navigations within a session skip the reveal animations so pages
-	// appear fully rendered instantly. Set after load to preserve the first reveal.
-	if (sessionStorage.getItem('hasVisited')) {
-		document.documentElement.setAttribute('data-revisit', '');
-	}
-	window.addEventListener('load', function() {
-		sessionStorage.setItem('hasVisited', 'true');
-	});
-
-	// Free GPU layers once text-reveal animations are done
-	document.addEventListener('animationend', function(e) {
-		if (e.animationName === 'text-reveal-in') {
-			e.target.style.willChange = 'auto';
-		}
-	}, true);
-
 })();
 </script>
 <!-- Global Metadata -->

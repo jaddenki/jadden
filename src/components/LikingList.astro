@@ -48,11 +48,10 @@ for (const entry of entries) {
 }
 
 // Running index for the staggered entrance reveal (see .reveal in global.css).
-let order = 0;
 ---
 
 <section class="liking-section" aria-label="Recent Are.na posts">
-	<p class="section-heading reveal" style={`--reveal-order: ${order++}`}>
+	<p class="section-heading">
 		Recent saves & thoughts from{" "}
 		{
 			sourceUrl ? (
@@ -76,7 +75,7 @@ let order = 0;
 		) : (
 			<div class="liking-groups">
 				{groups.map((group) => (
-					<div class="liking-group reveal" style={`--reveal-order: ${order++}`}>
+					<div class="liking-group">
 						<p class="liking-month">{group.label}</p>
 						<ul class="liking-list">
 							{group.entries.map((entry) => (

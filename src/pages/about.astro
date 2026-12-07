@@ -5,8 +5,8 @@ import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
 import RecentlyRead from "../components/RecentlyRead.astro";
 import RecentlyWatched from "../components/RecentlyWatched.astro";
-import { HoverPreviewLink } from "../components/HoverPreviewLink";
-import { SignatureMotion } from "../components/SignatureMotion";
+import HoverPreviewLink from "../components/HoverPreviewLink.astro";
+import Signature from "../components/Signature.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { SITE_TITLE } from "../consts";
 import "../styles/global.css";
@@ -86,20 +86,20 @@ const favorites: FavoriteEntry[] = [
     <body>
         <CornerNav current="about" />
         <main class="homepage-container about-layout">
-            <div class="content text-reveal">
+            <div class="content">
                 <section
-                    class="about-bio text-reveal"
-                    style="--reveal-order: 0"
+                    class="about-bio"
+                   
                     aria-label="About me"
                 >
-                    <div class="about-year" style="--reveal-order: 0">
+                    <div class="about-year">
                         <p>
                             My name is Jadden. I'm an engineer and designer,
                             soon to be based in San Francisco. Here's my
                             provenance:
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 1">
+                    <div class="about-year">
                         <p class="about-year-label">2005</p>
                         <p>
                             I was born in Tacloban, in the Philippines. I
@@ -107,7 +107,7 @@ const favorites: FavoriteEntry[] = [
                             like falling on my grandma's tiled floors.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 2">
+                    <div class="about-year">
                         <p class="about-year-label">2007</p>
                         <p>
                             My family moved to Baltimore, Maryland. I don't remember
@@ -115,7 +115,7 @@ const favorites: FavoriteEntry[] = [
                             often and missing my parents when one took the night shift.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 3">
+                    <div class="about-year">
                         <p class="about-year-label">2010</p>
                         <p>
                             We moved again, this time to Las Vegas. I spent
@@ -130,7 +130,7 @@ const favorites: FavoriteEntry[] = [
                             Having the whole internet at my disposal fascinated me.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 4">
+                    <div class="about-year">
                         <p class="about-year-label">2017</p>
                         <p>I discovered a few programs:</p>
                         <ul class="about-list">
@@ -140,7 +140,7 @@ const favorites: FavoriteEntry[] = [
                         </ul>
                         <p>Then started an obsession in design.</p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 5">
+                    <div class="about-year">
                         <p class="about-year-label">2020</p>
                         <p>
                             I started posting anime edits on @igarakii. The
@@ -151,13 +151,13 @@ const favorites: FavoriteEntry[] = [
                             I also started an editing style that a lot of other editors picked up. I loved being a source of discourse as people would say my "style" was being stolen/overused.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 6">
+                    <div class="about-year">
                         <p class="about-year-label">2021</p>
                         <p>
                             I hacked my 3DS and started building custom mechanical keyboards. This is how I got into hardware.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 7">
+                    <div class="about-year">
                         <p class="about-year-label">2023</p>
                         <p>
                             I graduated high school and started studying
@@ -167,13 +167,13 @@ const favorites: FavoriteEntry[] = [
                             leaving design behind.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 8">
+                    <div class="about-year">
                         <p class="about-year-label">2025</p>
                         <p>
                             I published a game on Steam with my friends. We're still working on games together on the side.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 9">
+                    <div class="about-year">
                         <p class="about-year-label">2026</p>
                         <p>
                             I started posting design work on Twitter for fun,
@@ -190,7 +190,6 @@ const favorites: FavoriteEntry[] = [
                                 class="inline-avatar"
                             />
                             <HoverPreviewLink
-                                client:visible
                                 href="https://jam.ms"
                                 target="_blank"
                                 previewSrc="/img/previews/jamms.webp"
@@ -205,7 +204,7 @@ const favorites: FavoriteEntry[] = [
                             wanting to see anime characters rotate.
                         </p>
                     </div>
-                    <div class="about-year" style="--reveal-order: 10">
+                    <div class="about-year">
                         <p class="about-year-label">2027</p>
                         <p>
                             I'll move to SF and start working at the startup
@@ -213,7 +212,7 @@ const favorites: FavoriteEntry[] = [
                         </p>
                     </div>
 
-                    <div class="about-year" style="--reveal-order: 11">
+                    <div class="about-year">
                         <p>
                             What I make starts from an obsession: a song I
                             can't get out of my head, a scene I keep replaying,
@@ -226,16 +225,13 @@ const favorites: FavoriteEntry[] = [
                         </p>
                     </div>
 
-                    <p class="mb-8" style="--reveal-order: 12">
+                    <p class="mb-8">
                         Reach me: <span class="email"
                             >jadden [at] jam [dot] ms</span
                         >
                     </p>
-                    <div style="--reveal-order: 13">
-                        <SignatureMotion
-                            client:only="react"
-                            style={{ marginTop: "1rem" }}
-                        />
+                    <div>
+                        <Signature style="margin-top: 1rem" />
                     </div>
                 </section>
             </div>
@@ -305,6 +301,8 @@ const favorites: FavoriteEntry[] = [
                             ".projects-gallery",
                         );
                     if (!gallery) return;
+                    const column = event.target instanceof Element ? event.target.closest<HTMLElement>(".content") : null;
+                    if (column && column.scrollHeight > column.clientHeight) return;
                     if (
                         event.target instanceof Node &&
                         gallery.contains(event.target)
@@ -317,22 +315,6 @@ const favorites: FavoriteEntry[] = [
                 },
                 { passive: true },
             );
-        </script>
-        <script>
-            const images = document.querySelectorAll<HTMLImageElement>(
-                ".about-layout .gallery-image",
-            );
-            images.forEach((img, i) => {
-                const reveal = () => {
-                    img.style.transitionDelay = `${i * 60}ms`;
-                    img.classList.add("img-loaded");
-                };
-                if (img.complete) {
-                    reveal();
-                } else {
-                    img.addEventListener("load", reveal, { once: true });
-                }
-            });
         </script>
     </body>
 </html>

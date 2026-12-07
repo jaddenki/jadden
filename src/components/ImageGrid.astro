@@ -17,7 +17,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 
 <section class="projects-gallery" aria-label="Projects gallery">
 	<div class="gallery-grid">
-		{items.map((item) => {
+		{items.map((item, index) => {
 		const isSquare = item.aspectRatio === '1/1';
 		const squareClass = isSquare ? 'gallery-item-square' : '';
 		const videoTileClass = isSquare ? 'gallery-item-square gallery-video-tile' : 'gallery-video-tile';
@@ -38,7 +38,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 					src={item.poster}
 					class="gallery-image gallery-poster"
 					alt=""
-					loading="lazy"
+					loading={index < 3 ? "eager" : "lazy"}
 					decoding="async"
 					style={`aspect-ratio: ${item.aspectRatio};`}
 				/>}
@@ -50,7 +50,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 				<img
 					src={item.src}
 					alt={item.alt}
-					loading="lazy"
+					loading={index < 3 ? "eager" : "lazy"}
 					class="gallery-image"
 					style={`aspect-ratio: ${item.aspectRatio};`}
 					decoding="async"

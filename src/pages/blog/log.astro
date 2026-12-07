@@ -8,8 +8,10 @@ import { fetchLogEntries } from "../../lib/log";
 export const prerender = false;
 
 const CHANNEL_SLUG = "journal-kdzyijsq-zk";
-const entries = await fetchLogEntries(CHANNEL_SLUG);
-if (!entries) return new Response(null, { status: 500 });
+const fetched = await fetchLogEntries(CHANNEL_SLUG);
+// In dev a failed fetch shows an empty log instead of an error overlay.
+if (!fetched && !import.meta.env.DEV) return new Response(null, { status: 500 });
+const entries = fetched ?? [];
 ---
 
 <BlogLayout id="log" title="Log" description="A day-by-day log of what I've been doing.">

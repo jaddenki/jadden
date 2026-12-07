@@ -33,12 +33,9 @@ for (const gallery of document.querySelectorAll<HTMLElement>('.projects-gallery'
 
 	const updateControl = (video: HTMLVideoElement) => {
 		const tile = video.closest<HTMLElement>('.gallery-video-tile')!;
-		const action = video.paused ? 'Play' : 'Pause';
 		tile.dataset.playing = String(!video.paused);
 		if (tile instanceof HTMLButtonElement) {
-			tile.setAttribute('aria-label', `${action} ${tile.dataset.videoLabel}`);
-			const label = tile.querySelector('.gallery-video-action');
-			if (label) label.textContent = action;
+			tile.setAttribute('aria-label', video.paused ? `Play ${tile.dataset.videoLabel}` : tile.dataset.videoLabel!);
 		}
 	};
 
@@ -68,9 +65,10 @@ for (const gallery of document.querySelectorAll<HTMLElement>('.projects-gallery'
 			updateControl(video);
 		});
 		if (tile instanceof HTMLButtonElement) {
+			// Clicks can start a paused video, never pause one.
 			tile.addEventListener('click', () => {
-				const state = states.get(video)!;
-				state.manual = video.paused ? 'play' : 'pause';
+				if (!video.paused) return;
+				states.get(video)!.manual = 'play';
 				sync(video);
 			});
 		}
