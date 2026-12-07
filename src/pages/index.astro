@@ -27,6 +27,7 @@ const projectList = [
             "/img/previews/infisical-ad-3.webp",
         ],
         previewAlt: "Infisical billboards and subway ad",
+        previewScale: 2,
         tag: "Print",
     },
     {
@@ -59,6 +60,7 @@ const projectList = [
         date: "2026-09",
         href: "https://sketchi.ing",
         previewSrc: "/img/previews/sketchi.webp",
+        previewWidth: 228,
         previewAlt: "Sketchi Game",
         previewText: "Impostor Web Game ↗",
         tag: "Game",
@@ -127,7 +129,7 @@ const projectList = [
         gridIndex: 9,
         previewSrc: "/img/previews/infisical.webp",
         previewAlt: "Infisical homepage",
-        tag: "Branding, Design & Dev",
+        tag: "Design & Dev",
     },
     {
         name: "Capy",
@@ -177,6 +179,7 @@ const projectList = [
         previewAlt: "People playing ETea in a gallery, sketches on the wall",
         previewWidth: 160,
         previewHeight: 120,
+        previewScale: 2,
         tag: "Exhibition",
     },
 ].sort((a, b) => b.date.localeCompare(a.date));
@@ -302,7 +305,7 @@ const formatDate = (date: string) => {
                                             previewAlt={project.previewAlt}
                                             previewWidth={project.previewWidth}
                                             previewHeight={project.previewHeight}
-                                            previewScale={2}
+                                            previewScale={project.previewScale}
                                             previewText={images ? undefined : project.previewText}
                                         >{project.name}</HoverPreviewLink>
                                     )}

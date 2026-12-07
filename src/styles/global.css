@@ -9,7 +9,7 @@
 }
 :root {
     color-scheme: light;
-    --font-size: 1.125rem;
+    --font-size: 0.9375rem;
     --bg: white;
     --text: black;
     --muted: rgb(0 0 0 / 0.65);
@@ -27,7 +27,7 @@
     --gutter: 2rem;
     --page-max: 1600px;
     --page-x: max(var(--margin), calc((100vw - var(--page-max)) / 2 + var(--margin)));
-    --line: 1.75rem;
+    --line: 1.5rem;
     /* Highlights hug the text, not the full line box. */
     --highlight-h: 1.1em;
     --label-col: 5em;
@@ -1030,6 +1030,17 @@ footer .webring-link {
     grid-column: var(--secondary);
 }
 
+/* The post list is narrow, so posts sit one column left to balance it. */
+@media (min-width: 1200px) {
+    .blog-layout .blog-index {
+        grid-column: 3 / span 3;
+    }
+
+    .blog-layout .blog-post {
+        grid-column: 6 / span 4;
+    }
+}
+
 .blog-post-header {
     display: flex;
     justify-content: space-between;
@@ -1294,6 +1305,14 @@ main {
     color: var(--text);
 }
 
+/* Below 1200px the text starts at the left edge, under these corners. */
+@media (max-width: 1199px) {
+    .home-signature,
+    .grid-toggle {
+        display: none;
+    }
+}
+
 .home-signature svg {
     display: block;
     width: 100%;
@@ -1308,6 +1327,13 @@ main {
     color: inherit;
     text-decoration: none;
     cursor: default;
+}
+
+/* Work spans three of the four text columns, so tags end on a column edge. */
+@media (min-width: 1200px) {
+    .home .work {
+        width: calc((100% - 3 * var(--gutter)) * 3 / 4 + 2 * var(--gutter));
+    }
 }
 
 .hero-intro {
