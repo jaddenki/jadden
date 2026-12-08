@@ -31,6 +31,13 @@ const puzzles: { layout: string[]; clues: Clues }[] = [
             down: { 1: "Happy sigh", 2: "You and me", 4: "Love, in a sign-off", 5: "Oh __!" },
         },
     },
+    {
+        layout: ["#H##P", "#IDEA", "U####G", "P####O", "#AVEC", "E####T"],
+        clues: {
+            across: { 3: "Light bulb moment", 6: "With, in Paris", 7: "Most common letter", 8: "Tea, by the sound" },
+            down: { 1: "Hello, briefly", 2: "Dad, folksy", 4: "Not down", 5: "Green light" },
+        },
+    },
 ];
 
 const cols = Math.max(...puzzles.flatMap((p) => p.layout.map((row) => row.length)));
