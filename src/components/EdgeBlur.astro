@@ -1,0 +1,64 @@
+<div class="top-edge-blur" aria-hidden="true">
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+</div>
+<div class="gallery-edge-blur" aria-hidden="true">
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+	<div class="gallery-blur-layer"></div>
+</div>
+
+<script>
+	// The top blur matches the bottom one, but grows with scrolling so
+	// nothing shows while the text still sits near the top. It starts
+	// halfway into column 6, clear of the first line of text, unless a
+	// column starts in column 6 (blog posts, narrow screens): then it
+	// starts in the gutter before that column.
+	const MAX = 80;
+	const blur = document.querySelector<HTMLElement>(".top-edge-blur");
+	const main = document.querySelector<HTMLElement>("main");
+	const scrollers = [...document.querySelectorAll<HTMLElement>(".content, .projects-gallery, .blog-index, .blog-post")];
+
+	const place = () => {
+		if (!blur || !main) return;
+		const style = getComputedStyle(main);
+		const cols = style.gridTemplateColumns.split(" ").map(parseFloat);
+		const gap = parseFloat(style.columnGap) || 0;
+		if (cols.length < 6) {
+			blur.style.left = "0px";
+			blur.style.width = "100%";
+			return;
+		}
+		const start = main.getBoundingClientRect().left + parseFloat(style.paddingLeft);
+		const column6 = start + 5 * (cols[0] + gap);
+		let left = column6 + cols[0] / 2;
+		for (const scroller of scrollers) {
+			const rect = scroller.getBoundingClientRect();
+			if (rect.left >= column6 - 1 && rect.left < left) left = rect.left - gap / 2;
+		}
+		blur.style.left = `${left}px`;
+		blur.style.width = `${innerWidth - left}px`;
+	};
+
+	const update = () => {
+		if (!blur) return;
+		const scrolled = Math.max(0, ...scrollers.map((scroller) => scroller.scrollTop));
+		blur.style.height = `${Math.min(MAX, scrolled)}px`;
+	};
+
+	for (const scroller of scrollers) scroller.addEventListener("scroll", update, { passive: true });
+	window.addEventListener("resize", place);
+	place();
+	update();
+</script>

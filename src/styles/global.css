@@ -180,89 +180,53 @@ main {
     color: var(--muted);
 }
 
+/* Progressive blur up from the bottom of the screen. Each layer doubles
+   the blur and shows only in a band overlapping its neighbors, so the
+   steps melt into one smooth ramp. It sits over main (z 1) and under the
+   fixed controls (z 999), and its height matches the columns' bottom
+   padding so the last line can scroll clear of it. */
 .gallery-edge-blur {
     position: fixed;
+    bottom: 0;
     left: 0;
     width: 100%;
-    height: 11rem;
+    height: calc(var(--margin) + 4 * var(--line));
     z-index: 5;
     pointer-events: none;
-    backdrop-filter: blur(8px);
-}
-
-.gallery-edge-blur-top {
-    top: 0;
-    height: 8rem;
-    mask-image: linear-gradient(to bottom, black, transparent);
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent);
-}
-
-.gallery-edge-blur-bottom {
-    bottom: 0;
-    mask-image: linear-gradient(to top, black, transparent);
-    -webkit-mask-image: linear-gradient(to top, black, transparent);
 }
 
 .gallery-blur-layer {
     position: absolute;
     inset: 0;
+    mask-image: linear-gradient(
+        var(--direction, to bottom),
+        transparent calc(var(--i) * 12.5%),
+        black calc((var(--i) + 1) * 12.5%),
+        black calc((var(--i) + 2) * 12.5%),
+        transparent calc((var(--i) + 3) * 12.5%)
+    );
 }
 
-.gallery-blur-layer:nth-child(1) {
-    backdrop-filter: blur(2px);
+/* The top version flips the ramp: heaviest at the screen's top edge. */
+.top-edge-blur {
+    --direction: to top;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
 }
 
-.gallery-blur-layer:nth-child(2) {
-    backdrop-filter: blur(6px);
-}
-
-.gallery-blur-layer:nth-child(3) {
-    backdrop-filter: blur(16px);
-}
-
-.gallery-blur-layer:nth-child(4) {
-    backdrop-filter: blur(32px);
-}
-
-.gallery-edge-blur-top .gallery-blur-layer:nth-child(1) {
-    mask-image: linear-gradient(to bottom, black 0%, transparent 60%);
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 60%);
-}
-
-.gallery-edge-blur-top .gallery-blur-layer:nth-child(2) {
-    mask-image: linear-gradient(to bottom, black 0%, transparent 40%);
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 40%);
-}
-
-.gallery-edge-blur-top .gallery-blur-layer:nth-child(3) {
-    mask-image: linear-gradient(to bottom, black 0%, transparent 25%);
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 25%);
-}
-
-.gallery-edge-blur-top .gallery-blur-layer:nth-child(4) {
-    mask-image: linear-gradient(to bottom, black 0%, transparent 15%);
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 15%);
-}
-
-.gallery-edge-blur-bottom .gallery-blur-layer:nth-child(1) {
-    mask-image: linear-gradient(to top, black 0%, transparent 60%);
-    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 60%);
-}
-
-.gallery-edge-blur-bottom .gallery-blur-layer:nth-child(2) {
-    mask-image: linear-gradient(to top, black 0%, transparent 40%);
-    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 40%);
-}
-
-.gallery-edge-blur-bottom .gallery-blur-layer:nth-child(3) {
-    mask-image: linear-gradient(to top, black 0%, transparent 25%);
-    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 25%);
-}
-
-.gallery-edge-blur-bottom .gallery-blur-layer:nth-child(4) {
-    mask-image: linear-gradient(to top, black 0%, transparent 15%);
-    -webkit-mask-image: linear-gradient(to top, black 0%, transparent 15%);
-}
+.gallery-blur-layer:nth-child(1) { --i: 0; backdrop-filter: blur(0.25px); }
+.gallery-blur-layer:nth-child(2) { --i: 1; backdrop-filter: blur(0.5px); }
+.gallery-blur-layer:nth-child(3) { --i: 2; backdrop-filter: blur(1px); }
+.gallery-blur-layer:nth-child(4) { --i: 3; backdrop-filter: blur(2px); }
+.gallery-blur-layer:nth-child(5) { --i: 4; backdrop-filter: blur(4px); }
+.gallery-blur-layer:nth-child(6) { --i: 5; backdrop-filter: blur(8px); }
+.gallery-blur-layer:nth-child(7) { --i: 6; backdrop-filter: blur(16px); }
+.gallery-blur-layer:nth-child(8) { --i: 7; backdrop-filter: blur(32px); }
 
 .projects-gallery {
     grid-column: var(--secondary);
