@@ -10,7 +10,7 @@
 :root {
     color-scheme: light;
     --font-size: 0.9375rem;
-    --bg: white;
+    --bg: #f3f3f3;
     --text: black;
     --muted: rgb(0 0 0 / 0.65);
     --soft: rgb(0 0 0 / 0.82);
@@ -391,24 +391,6 @@ button.gallery-video-tile[data-playing="true"] {
 
 .gallery-item-tooltip {
     display: none;
-}
-
-.gallery-cursor-tooltip {
-    position: fixed;
-    pointer-events: none;
-    background: color-mix(in srgb, var(--bg) 60%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--text);
-    padding: 0.2rem 0.45rem 0.25rem;
-    line-height: 1;
-    white-space: nowrap;
-    z-index: 50;
-    opacity: 0;
-}
-
-.gallery-cursor-tooltip.is-visible {
-    opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -812,6 +794,25 @@ footer .webring-link {
     height: var(--line);
     margin: 0;
     z-index: 999;
+}
+
+/* Scroll sits in the top-left corner, above the vellum so it can stop. */
+.scroll-toggle {
+    position: fixed;
+    top: var(--margin);
+    left: var(--page-x);
+    height: var(--line);
+    margin: 0;
+    z-index: 20003;
+}
+
+.scroll-toggle[aria-pressed="true"]:not(:hover, :focus-visible) {
+    color: var(--text);
+}
+
+[data-tint="blue"] .scroll-toggle.scroll-toggle,
+[data-tint="pink"] .scroll-toggle.scroll-toggle {
+    color: white;
 }
 
 /* Randomize sits under Grid in the bottom-left corner. */
@@ -1303,43 +1304,17 @@ main {
 /* Below 1200px the text starts at the left edge, under the grid toggle. */
 @media (max-width: 1199px) {
     .grid-toggle,
-    .randomize-toggle {
+    .randomize-toggle,
+    .scroll-toggle {
         display: none;
     }
 }
 
-/* Blue marks the engineering side, pink the making side. The accent
-   backgrounds keep them plain. */
-.content .word-blue {
-    color: #0064f6;
-}
-
-[data-theme="dark"] .content .word-blue {
-    color: #00e5ff;
-}
-
-/* Darker pink in light mode passes 4.5:1 contrast on white. */
-.content .word-pink {
-    color: #e30077;
-    text-decoration: none;
-}
-
-[data-theme="dark"] .content .word-pink {
-    color: #ff339e;
-}
-
-.content a.word-pink:is(:hover, :focus-visible) {
-    color: var(--highlight-text);
-}
-
-[data-accent] .content :is(.word-blue, .word-pink) {
-    color: var(--text);
-}
-
-/* Yellow marker on "design", where the two sides meet. */
+/* Gray marker on "design", where the two sides meet. */
 .content .word-mark {
-    background: linear-gradient(#f5fe37 0 0) center / 100% var(--highlight-h) no-repeat;
-    color: black;
+    --mark: color-mix(in srgb, var(--text) 12%, var(--bg));
+    background: linear-gradient(var(--mark) 0 0) center / 100% var(--highlight-h) no-repeat;
+    color: var(--text);
 }
 
 /* A hover preview with no link look. */
@@ -1350,6 +1325,11 @@ main {
     color: inherit;
     text-decoration: none;
     cursor: default;
+}
+
+/* An open Work list keeps a line before Play. */
+.home .work .reveal-content {
+    margin-bottom: var(--line);
 }
 
 /* Work spans three of the four text columns, so tags end on a column edge. */
@@ -1385,13 +1365,15 @@ main {
 
 [data-shown-info] [data-reveal="info"] .reveal-arrow::after,
 [data-shown-contact] [data-reveal="contact"] .reveal-arrow::after,
-[data-shown-work] [data-reveal="work"] .reveal-arrow::after {
+[data-shown-work] [data-reveal="work"] .reveal-arrow::after,
+[data-shown-play] [data-reveal="play"] .reveal-arrow::after {
     content: " <";
 }
 
 [data-collapsible]:not([data-shown-info]) [data-reveal="info"] .reveal-content,
 [data-collapsible]:not([data-shown-contact]) [data-reveal="contact"] .reveal-content,
-[data-collapsible]:not([data-shown-work]) [data-reveal="work"] .reveal-content {
+[data-collapsible]:not([data-shown-work]) [data-reveal="work"] .reveal-content,
+[data-collapsible]:not([data-shown-play]) [data-reveal="play"] .reveal-content {
     display: none;
 }
 
@@ -1472,6 +1454,92 @@ main {
     .layer-date {
         display: none;
     }
+}
+
+/* Hovering a video lays a sheet of colored vellum over the screen. The
+   blur sits under a multiply tint, the same tint Color mode gives images.
+   A hole in both keeps the hovered video on top. */
+.vellum {
+    position: fixed;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+}
+
+[data-tint] .vellum {
+    display: block;
+}
+
+/* The tile in the hole shows its true colors, even in Color mode. */
+[data-accent] .gallery-grid > .vellum-top::after {
+    display: none;
+}
+
+.vellum-blur {
+    z-index: 20000;
+    background: color-mix(in srgb, var(--bg) 30%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.vellum-color {
+    z-index: 20001;
+    background: var(--vellum);
+    mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .vellum-color {
+    mix-blend-mode: screen;
+}
+
+[data-tint="yellow"] {
+    --vellum: #f5fe37;
+}
+
+[data-tint="blue"] {
+    --vellum: #0064f6;
+}
+
+[data-tint="pink"] {
+    --vellum: #ff339e;
+}
+
+/* Right-aligned so it hugs the video, one gutter away. */
+.vellum-description {
+    position: fixed;
+    z-index: 20002;
+    display: none;
+    margin: 0;
+    text-align: right;
+    color: black;
+    pointer-events: none;
+}
+
+[data-tint] .vellum-description {
+    display: block;
+}
+
+/* The slim weight reads better in white on the darker tints. */
+[data-tint="blue"] .vellum-description,
+[data-tint="pink"] .vellum-description {
+    color: white;
+}
+
+/* About photos get plain paper: milky white, gray in dark mode. */
+[data-tint="paper"] .vellum-blur {
+    background: color-mix(in srgb, white 55%, transparent);
+}
+
+[data-theme="dark"][data-tint="paper"] .vellum-blur {
+    background: color-mix(in srgb, #2a2a2a 60%, transparent);
+}
+
+[data-tint="paper"] .vellum-color {
+    display: none;
+}
+
+[data-tint="paper"] .vellum-description {
+    color: var(--text);
 }
 
 /* Dragged text blocks float above the page. */

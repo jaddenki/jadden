@@ -1,0 +1,482 @@
+---
+// "#" or a short row marks an empty square. Clues are keyed by their grid number.
+// Every puzzle shares one shape. Each reload shows the next one.
+type Clues = Record<"across" | "down", Record<number, string>>;
+const puzzles: { layout: string[]; clues: Clues }[] = [
+    {
+        layout: ["#M##U", "#EYES", "H####H", "I####A", "#GRIN", "A####K"],
+        clues: {
+            across: { 3: "Windows to the soul", 6: "Big smile", 7: "Top grade", 8: "Okay, in a text" },
+            down: { 1: "Not you", 2: "You and me", 4: "Friendly hello", 5: "Short laugh" },
+        },
+    },
+    {
+        layout: ["#O##I", "#NAPS", "S####Z", "H####Z", "#YAWN", "Z####R"],
+        clues: {
+            across: { 3: "Short sleeps", 6: "Sign it's past bedtime", 7: "Last letter", 8: "Are, in a text" },
+            down: { 1: "Not off", 2: "Exists", 4: "Quiet, please", 5: "Snore sound" },
+        },
+    },
+    {
+        layout: ["#A##O", "#WINK", "Y####O", "O####H", "#COOL", "X####Y"],
+        clues: {
+            across: { 3: "One-eyed hint", 6: "Like this guy", 7: "Marks the spot", 8: "Why, in a text" },
+            down: { 1: "Cute reaction", 2: "Fine, briefly", 4: "Hey, casually", 5: "I see" },
+        },
+    },
+    {
+        layout: ["#A##U", "#HUGS", "X####M", "O####Y", "#KISS", "I####V"],
+        clues: {
+            across: { 3: "Big squeezes", 6: "Smooch", 7: "Me, myself", 8: "Peace sign shape" },
+            down: { 1: "Happy sigh", 2: "You and me", 4: "Love, in a sign-off", 5: "Oh __!" },
+        },
+    },
+];
+
+const cols = Math.max(...puzzles.flatMap((p) => p.layout.map((row) => row.length)));
+const answers = puzzles.map((p) => p.layout.map((row) => row.padEnd(cols, "#")).join(""));
+const shape = (answer: string) => answer.replace(/[^#]/g, ".");
+if (answers.some((a) => shape(a) !== shape(answers[0]))) throw new Error("Crossword puzzles must share one shape.");
+const rows = puzzles[0].layout.map((row) => row.padEnd(cols, "#"));
+const open = (r: number, c: number) => r >= 0 && c >= 0 && r < rows.length && c < cols && rows[r][c] !== "#";
+const numbers: (number | undefined)[] = [];
+let next = 1;
+for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < cols; c++) {
+        // A square with no neighbors is a one-letter across word.
+        const alone = !open(r, c - 1) && !open(r, c + 1) && !open(r - 1, c) && !open(r + 1, c);
+        const starts =
+            open(r, c) &&
+            ((!open(r, c - 1) && open(r, c + 1)) || (!open(r - 1, c) && open(r + 1, c)) || alone);
+        numbers.push(starts ? next++ : undefined);
+    }
+}
+---
+
+<div class="crossword" data-answers={JSON.stringify(answers)} data-cols={cols} style={`--cw-cols: ${cols}`}>
+    <div class="crossword-grid">
+        {rows.join("").split("").map((letter, i) =>
+            letter === "#" ? (
+                <span class="cw-block" aria-hidden="true" />
+            ) : (
+                <span class="cw-cell" data-i={i} aria-hidden="true">
+                    {numbers[i] && <span class="cw-num">{numbers[i]}</span>}
+                    <span class="cw-letter" />
+                </span>
+            ),
+        )}
+        <input
+            class="cw-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Crossword"
+        />
+    </div>
+    {puzzles.map(({ clues }, k) => (
+        <div class="crossword-clues" data-puzzle={k} hidden={k !== 0}>
+            {(["across", "down"] as const).map((dir) => (
+                <div>
+                    <p>{dir === "across" ? "Across" : "Down"}</p>
+                    <ol>
+                        {Object.entries(clues[dir]).map(([num, text]) => (
+                            <li>
+                                <button type="button" class="cw-clue" data-dir={dir} data-num={num}>
+                                    <span class="cw-clue-num">{num}</span>
+                                    <span class="cw-clue-text">{text}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            ))}
+        </div>
+    ))}
+</div>
+
+<script>
+    type Dir = "across" | "down";
+    type Word = { dir: Dir; num: number; cells: number[] };
+
+    for (const root of document.querySelectorAll<HTMLElement>(".crossword")) {
+        const answers = JSON.parse(root.dataset.answers ?? "[]") as string[];
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        let pick = 0;
+        try {
+            pick = Number(localStorage.getItem("crossword-pick")) || 0;
+            if (nav?.type === "reload") pick += 1;
+            pick %= answers.length;
+            localStorage.setItem("crossword-pick", String(pick));
+        } catch {}
+        const answer = answers[pick];
+        const blocks = [...root.querySelectorAll<HTMLElement>(".crossword-clues")];
+        const allClueButtons = [...root.querySelectorAll<HTMLButtonElement>(".cw-clue")];
+        let clueButtons: HTMLButtonElement[] = [];
+        const showClues = () => {
+            for (const block of blocks) block.hidden = Number(block.dataset.puzzle) !== pick;
+            clueButtons = allClueButtons.filter((b) => !b.closest<HTMLElement>(".crossword-clues")!.hidden);
+        };
+        showClues();
+        root.classList.add("is-ready");
+        const size = Number(root.dataset.cols);
+        const height = answer.length / size;
+        const input = root.querySelector<HTMLInputElement>(".cw-input")!;
+        const cells = new Map<number, HTMLElement>();
+        for (const cell of root.querySelectorAll<HTMLElement>(".cw-cell")) cells.set(Number(cell.dataset.i), cell);
+
+        const open = (r: number, c: number) =>
+            r >= 0 && c >= 0 && r < height && c < size && answer[r * size + c] !== "#";
+
+        // Same numbering as the server render.
+        const words: Word[] = [];
+        let next = 1;
+        for (let r = 0; r < height; r++) {
+            for (let c = 0; c < size; c++) {
+                const alone = !open(r, c - 1) && !open(r, c + 1) && !open(r - 1, c) && !open(r + 1, c);
+                const across = open(r, c) && !open(r, c - 1) && (open(r, c + 1) || alone);
+                const down = open(r, c) && !open(r - 1, c) && open(r + 1, c);
+                if (!across && !down) continue;
+                if (across) {
+                    const run: number[] = [];
+                    for (let x = c; open(r, x); x++) run.push(r * size + x);
+                    words.push({ dir: "across", num: next, cells: run });
+                }
+                if (down) {
+                    const run: number[] = [];
+                    for (let y = r; open(y, c); y++) run.push(y * size + c);
+                    words.push({ dir: "down", num: next, cells: run });
+                }
+                next++;
+            }
+        }
+        const ordered = [...words.filter((w) => w.dir === "across"), ...words.filter((w) => w.dir === "down")];
+        const wordAt = (i: number, dir: Dir) => words.find((w) => w.dir === dir && w.cells.includes(i));
+
+        const key = `crossword-${answer}`;
+        let letters: string[] = answer.split("").map(() => "");
+        try {
+            // Like the sections, progress lasts between pages but a reload starts fresh.
+            if (nav?.type === "reload") sessionStorage.removeItem(key);
+            const saved = sessionStorage.getItem(key);
+            if (saved?.length === answer.length) letters = saved.split("").map((ch) => (ch === "." ? "" : ch));
+        } catch {}
+
+        let pos = [...cells.keys()][0];
+        let dir: Dir = "across";
+
+        const render = () => {
+            const word = wordAt(pos, dir);
+            const full = [...cells.keys()].every((i) => letters[i]);
+            const solved = full && [...cells.keys()].every((i) => letters[i] === answer[i]);
+            root.classList.toggle("is-solved", solved);
+            for (const [i, cell] of cells) {
+                cell.querySelector(".cw-letter")!.textContent = letters[i];
+                cell.classList.toggle("is-active", i === pos);
+                cell.classList.toggle("is-word", !!word?.cells.includes(i));
+                cell.classList.toggle("is-wrong", full && !solved && letters[i] !== answer[i]);
+            }
+            for (const button of clueButtons) {
+                button.classList.toggle(
+                    "is-active",
+                    button.dataset.dir === word?.dir && Number(button.dataset.num) === word?.num,
+                );
+            }
+            const r = Math.floor(pos / size);
+            const c = pos % size;
+            input.style.left = `calc(var(--cw-cell) * ${c})`;
+            input.style.top = `calc(var(--cw-cell) * ${r})`;
+            const clue = clueButtons.find((b) => b.classList.contains("is-active"));
+            input.setAttribute(
+                "aria-label",
+                `${clue?.dataset.num ?? ""} ${clue?.querySelector(".cw-clue-text")?.textContent ?? ""}, ${dir}, row ${r + 1}, column ${c + 1}${letters[pos] ? `, ${letters[pos]}` : ""}`,
+            );
+            try {
+                sessionStorage.setItem(key, letters.map((ch) => ch || ".").join(""));
+            } catch {}
+        };
+
+        const select = (i: number, d: Dir = dir) => {
+            pos = i;
+            dir = wordAt(i, d) ? d : d === "across" ? "down" : "across";
+            render();
+        };
+
+        const goToWord = (step: number) => {
+            const current = ordered.indexOf(wordAt(pos, dir)!);
+            const word = ordered[(current + step + ordered.length) % ordered.length];
+            select(word.cells.find((i) => !letters[i]) ?? word.cells[0], word.dir);
+        };
+
+        const type = (letter: string) => {
+            letters[pos] = letter.toUpperCase();
+            const word = wordAt(pos, dir)!;
+            const at = word.cells.indexOf(pos);
+            if (at < word.cells.length - 1) select(word.cells[at + 1]);
+            else goToWord(1);
+        };
+
+        const erase = () => {
+            if (letters[pos]) {
+                letters[pos] = "";
+                render();
+                return;
+            }
+            const word = wordAt(pos, dir)!;
+            const at = word.cells.indexOf(pos);
+            if (at > 0) {
+                pos = word.cells[at - 1];
+                letters[pos] = "";
+            }
+            render();
+        };
+
+        const move = (dr: number, dc: number) => {
+            const d: Dir = dr === 0 ? "across" : "down";
+            if (d !== dir && wordAt(pos, d)) {
+                select(pos, d);
+                return;
+            }
+            let r = Math.floor(pos / size) + dr;
+            let c = (pos % size) + dc;
+            while (r >= 0 && c >= 0 && r < height && c < size) {
+                if (open(r, c)) {
+                    select(r * size + c, d);
+                    return;
+                }
+                r += dr;
+                c += dc;
+            }
+        };
+
+        const arrows: Record<string, [number, number]> = {
+            ArrowUp: [-1, 0],
+            ArrowDown: [1, 0],
+            ArrowLeft: [0, -1],
+            ArrowRight: [0, 1],
+        };
+
+        input.addEventListener("keydown", (event) => {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (/^[a-z]$/i.test(event.key)) {
+                event.preventDefault();
+                type(event.key);
+            } else if (event.key === "Backspace" || event.key === "Delete") {
+                event.preventDefault();
+                erase();
+            } else if (arrows[event.key]) {
+                event.preventDefault();
+                move(...arrows[event.key]);
+            } else if (event.key === " ") {
+                event.preventDefault();
+                select(pos, dir === "across" ? "down" : "across");
+            } else if (event.key === "Enter") {
+                event.preventDefault();
+                goToWord(event.shiftKey ? -1 : 1);
+            } else if (event.key === "Escape") {
+                input.blur();
+            }
+        });
+
+        // Phone keyboards skip keydown keys, so read what they typed.
+        input.addEventListener("input", (event) => {
+            const kind = (event as InputEvent).inputType ?? "";
+            const typed = input.value.replace(/[^a-z]/gi, "").slice(-1);
+            input.value = "";
+            if (kind.startsWith("delete")) erase();
+            else if (typed) type(typed);
+        });
+
+        root.querySelector(".crossword-grid")!.addEventListener("pointerdown", (event) => {
+            const cell = (event.target as Element).closest<HTMLElement>(".cw-cell");
+            if (!cell) return;
+            event.preventDefault();
+            // Keeps the draggable text blocks from moving the grid.
+            event.stopPropagation();
+            const i = Number(cell.dataset.i);
+            if (i === pos && document.activeElement === input) select(i, dir === "across" ? "down" : "across");
+            else select(i);
+            input.focus({ preventScroll: true });
+        });
+
+        for (const button of allClueButtons) {
+            button.addEventListener("click", () => {
+                const word = words.find(
+                    (w) => w.dir === button.dataset.dir && w.num === Number(button.dataset.num),
+                )!;
+                select(word.cells.find((i) => !letters[i]) ?? word.cells[0], word.dir);
+                input.focus({ preventScroll: true });
+            });
+        }
+
+        input.addEventListener("focus", () => root.classList.add("is-focused"));
+        input.addEventListener("blur", () => root.classList.remove("is-focused"));
+        render();
+    }
+</script>
+
+<style>
+    .crossword {
+        --cw-line: var(--text);
+        --cw-paper: #ffffff;
+        container-type: inline-size;
+        margin-top: var(--line);
+    }
+
+    /* Shrinks in a narrow column so the widest row still fits. */
+    .crossword-grid {
+        --cw-cell: min(calc(2 * var(--line)), calc((100cqw - 1px) / var(--cw-cols)));
+    }
+
+    :global([data-theme="dark"]) .crossword {
+        --cw-paper: var(--bg);
+    }
+
+    .crossword-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(var(--cw-cols), var(--cw-cell));
+        grid-auto-rows: var(--cw-cell);
+        width: max-content;
+        margin-bottom: var(--line);
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* Shared 1px lines: each cell draws its top and left inside, right and bottom outside. */
+    .cw-cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: var(--cw-paper);
+        box-shadow:
+            1px 0 0 0 var(--cw-line),
+            0 1px 0 0 var(--cw-line),
+            1px 1px 0 0 var(--cw-line),
+            inset 1px 0 0 0 var(--cw-line),
+            inset 0 1px 0 0 var(--cw-line);
+        cursor: default;
+    }
+
+    .cw-num {
+        position: absolute;
+        top: 0;
+        left: 5px;
+        color: color-mix(in srgb, var(--text) 45%, var(--cw-paper));
+        line-height: var(--line);
+    }
+
+    .cw-letter {
+        padding-top: 4px;
+    }
+
+    .is-focused .cw-cell.is-word {
+        background: color-mix(in srgb, var(--text) 10%, var(--cw-paper));
+    }
+
+    .is-focused .cw-cell.is-active {
+        background: var(--highlight-bg);
+        color: var(--highlight-text);
+    }
+
+    .is-focused .cw-cell.is-active .cw-num {
+        color: inherit;
+    }
+
+    .cw-cell.is-wrong .cw-letter {
+        color: #d9006f;
+    }
+
+    :global([data-theme="dark"]) .cw-cell.is-wrong .cw-letter {
+        color: #ff339e;
+    }
+
+    /* Solved: squares take the gray of the "design" marker. */
+    .is-solved .cw-cell,
+    .is-solved.is-focused .cw-cell.is-word,
+    .is-solved.is-focused .cw-cell.is-active {
+        background: color-mix(in srgb, var(--text) 12%, var(--bg));
+        color: var(--text);
+    }
+
+    .is-solved.is-focused .cw-cell.is-active .cw-num {
+        color: color-mix(in srgb, var(--text) 45%, var(--cw-paper));
+    }
+
+    /* Keys go to one hidden field. 16px stops iOS zooming in on focus. */
+    .cw-input {
+        position: absolute;
+        width: var(--cw-cell);
+        height: var(--cw-cell);
+        padding: 0;
+        border: 0;
+        font-size: 16px;
+        opacity: 0;
+        pointer-events: none;
+        caret-color: transparent;
+    }
+
+    .crossword-clues[hidden] {
+        display: none;
+    }
+
+    /* Waits for the script to pick a puzzle, so the clues don't swap after load. */
+    :global([data-collapsible]) .crossword:not(.is-ready) .crossword-clues {
+        visibility: hidden;
+    }
+
+    .crossword-clues {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--gutter);
+    }
+
+    .crossword-clues p,
+    .crossword-clues ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .crossword-clues p {
+        color: var(--muted);
+    }
+
+    /* Numbers hang in their own column so clue text lines up. */
+    .cw-clue {
+        display: grid;
+        grid-template-columns: 1.5em minmax(0, 1fr);
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        line-height: inherit;
+        text-align: left;
+        cursor: default;
+    }
+
+    .cw-clue-num {
+        color: var(--muted);
+    }
+
+    .is-focused .cw-clue.is-active .cw-clue-text,
+    .cw-clue:is(:hover, :focus-visible) .cw-clue-text {
+        background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
+        color: var(--highlight-text);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    .cw-clue:focus-visible {
+        outline: none;
+    }
+
+    @media (forced-colors: active) {
+        .is-focused .cw-cell.is-active {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+    }
+</style>

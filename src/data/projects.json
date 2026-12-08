@@ -1,17 +1,122 @@
 [
-  { "src": "/img/front/avec-site.webm", "alt": "Avec video", "aspectRatio": "16/9", "posterTime": 1 },
-  { "src": "/img/front/ridelikebike.webm", "alt": "Drop It - Personal", "aspectRatio": "1/1", "posterTime": 1.8 },
-  { "src": "/img/front/agent-proxy-site.webm", "alt": "Agent Proxy video", "aspectRatio": "16/9", "posterTime": 1 },
-  { "src": "/img/front/beside-site.webm", "alt": "Beside video", "aspectRatio": "16/9", "posterTime": 1 },
-  { "src": "/img/front/infrared.webm", "alt": "Infrared - Personal", "aspectRatio": "1/1", "posterTime": 0.6 },
-  { "src": "/img/front/hello_world.webm", "alt": "Hello World - Personal", "aspectRatio": "1/1", "posterTime": 3.5 },
-  { "src": "/img/front/capytitle.webm", "alt": "Capy", "aspectRatio": "16/9", "posterTime": 0.6 },
-  { "src": "/img/front/fish.webm", "alt": "Fish - Personal", "aspectRatio": "3/4", "posterTime": 0.8 },
-  { "src": "/img/front/loco.webm", "alt": "Go Loco - Personal", "aspectRatio": "1/1", "posterTime": 3.4 },
-  { "src": "/img/front/infisical.webm", "alt": "Infisical - Homepage", "aspectRatio": "16/9", "posterTime": 1 },
-  { "src": "/img/front/respellai.webm", "alt": "Respell AI", "aspectRatio": "16/9", "posterTime": 0.5 },
-  { "src": "/img/front/stl.webm", "alt": "Spread the Love", "aspectRatio": "16/9", "posterTime": 2.7 },
-  { "src": "/img/front/indigo.webm", "alt": "Indigo", "aspectRatio": "1/1", "posterTime": 0.5 },
-  { "src": "/img/front/anklyosaur.webm", "alt": "Anklyosaur - Personal", "aspectRatio": "1/1", "posterTime": 3.6 },
-  { "src": "/img/front/glass.webm", "alt": "Glass - Personal", "aspectRatio": "1/1", "posterTime": 3.3 }
+	{
+		"src": "/img/front/avec-site.webm",
+		"alt": "Avec video",
+		"aspectRatio": "16/9",
+		"posterTime": 1,
+		"tint": "pink",
+		"description": "Showcase Avec's new \"Later\" feature."
+	},
+	{
+		"src": "/img/front/ridelikebike.webm",
+		"alt": "Drop It - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 1.8,
+		"tint": "blue",
+		"description": "Personal video. I really like this song \"ride like bike\" and colorful, algorithmic art."
+	},
+	{
+		"src": "/img/front/agent-proxy-site.webm",
+		"alt": "Agent Proxy video",
+		"aspectRatio": "16/9",
+		"posterTime": 1,
+		"tint": "yellow",
+		"description": "Showcase Infisical's Agent proxy feature."
+	},
+	{
+		"src": "/img/front/beside-site.webm",
+		"alt": "Beside video",
+		"aspectRatio": "16/9",
+		"posterTime": 1,
+		"tint": "pink",
+		"description": "Showcase Beside's Caller Memory feature."
+	},
+	{
+		"src": "/img/front/infrared.webm",
+		"alt": "Infrared - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 0.6,
+		"tint": "blue",
+		"description": "Personal video. Playing around with CC Glass and Colorama."
+	},
+	{
+		"src": "/img/front/hello_world.webm",
+		"alt": "Hello World - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 3.5,
+		"tint": "yellow",
+		"description": "Personal video. I made this in 1 hour during a Digital (Circuit) Design class with no audio."
+	},
+	{
+		"src": "/img/front/capytitle.webm",
+		"alt": "Capy",
+		"aspectRatio": "16/9",
+		"posterTime": 0.6,
+		"tint": "pink",
+		"description": "Branding showcase video for Capy."
+	},
+	{
+		"src": "/img/front/fish.webm",
+		"alt": "Fish - Personal",
+		"aspectRatio": "3/4",
+		"posterTime": 0.8,
+		"tint": "blue",
+		"description": "Personal video. Made a set of posters for my room & decided to animate them."
+	},
+	{
+		"src": "/img/front/loco.webm",
+		"alt": "Go Loco - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 3.4,
+		"tint": "yellow",
+		"description": "Personal video. You make me go loco!!!!"
+	},
+	{
+		"src": "/img/front/infisical.webm",
+		"alt": "Infisical - Homepage",
+		"aspectRatio": "16/9",
+		"posterTime": 1,
+		"tint": "pink",
+		"description": "Video to showcase Infisical's new homepage."
+	},
+	{
+		"src": "/img/front/respellai.webm",
+		"alt": "Respell AI",
+		"aspectRatio": "16/9",
+		"posterTime": 0.5,
+		"tint": "blue",
+		"description": "Some videos I made for Respell.AI"
+	},
+	{
+		"src": "/img/front/stl.webm",
+		"alt": "Spread the Love",
+		"aspectRatio": "16/9",
+		"posterTime": 2.7,
+		"tint": "yellow",
+		"description": "Random visual exploration for my game, Spread The Love (btw it doesn't look like this)"
+	},
+	{
+		"src": "/img/front/indigo.webm",
+		"alt": "Indigo",
+		"aspectRatio": "1/1",
+		"posterTime": 0.5,
+		"tint": "pink",
+		"description": "Branding for my friend's clothing resell community, Indigo."
+	},
+	{
+		"src": "/img/front/anklyosaur.webm",
+		"alt": "Anklyosaur - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 3.6,
+		"tint": "blue",
+		"description": "Personal Video. This song (Armadillo) was just really catchy."
+	},
+	{
+		"src": "/img/front/glass.webm",
+		"alt": "Glass - Personal",
+		"aspectRatio": "1/1",
+		"posterTime": 3.3,
+		"tint": "yellow",
+		"description": "My take on liquid glass in AE. I Made this at a cafe in June 2025 the moment Apple announced liquid glass."
+	}
 ]

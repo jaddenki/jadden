@@ -5,6 +5,8 @@ interface ImageItem {
 	aspectRatio: string;
 	href?: string;
 	poster?: string;
+	description?: string;
+	tint?: string;
 }
 
 interface Props {
@@ -44,7 +46,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 					style={`aspect-ratio: ${item.aspectRatio};`}
 				/>}
 				{!item.href && <span class="gallery-video-action" aria-hidden="true">Play</span>}
-				<span class="gallery-item-tooltip" aria-hidden="true">{item.alt}</span>
+				<span class="gallery-item-tooltip" aria-hidden="true">{item.description || item.alt}</span>
 				</>
 			) : (
 			<>
@@ -56,19 +58,19 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 					style={`aspect-ratio: ${item.aspectRatio};`}
 					decoding="async"
 				/>
-				<span class="gallery-item-tooltip" aria-hidden="true">{item.alt}</span>
+				<span class="gallery-item-tooltip" aria-hidden="true">{item.description || item.alt}</span>
 			</>
 			);
 	return item.href ? (
-		<a href={item.href} aria-label={isVideo ? item.alt : undefined} class={isVideo ? videoTileClass : squareClass} style={`--aspect-ratio: ${item.aspectRatio};`}>
+		<a href={item.href} aria-label={isVideo ? item.alt : undefined} class={isVideo ? videoTileClass : squareClass} data-tint={item.tint} style={`--aspect-ratio: ${item.aspectRatio};`}>
 			{mediaEl}
 		</a>
 	) : isVideo ? (
-		<button type="button" class={videoTileClass} aria-label={`Play ${item.alt}`} data-video-label={item.alt} style={`--aspect-ratio: ${item.aspectRatio};`}>
+		<button type="button" class={videoTileClass} aria-label={`Play ${item.alt}`} data-video-label={item.alt} data-tint={item.tint} style={`--aspect-ratio: ${item.aspectRatio};`}>
 			{mediaEl}
 		</button>
 	) : (
-		<div class={squareClass}>
+		<div class={squareClass} data-tint={item.tint}>
 			{mediaEl}
 		</div>
 	);
@@ -83,32 +85,7 @@ const isVideoUrl = (url: string) => /\.(webm)(\?|$)/i.test(url);
 	<div class="gallery-blur-layer"></div>
 </div>
 
-<div class="gallery-cursor-tooltip" id="gallery-tooltip" aria-hidden="true"></div>
-
 <script>
 	import '../lib/galleryVideos';
-	const tooltip = document.getElementById('gallery-tooltip');
-	const hasHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-	if (tooltip && hasHover) {
-		const hoverTooltip = tooltip;
-		const tiles = document.querySelectorAll<HTMLElement>('.gallery-grid > *');
-
-		document.addEventListener('mousemove', (e) => {
-			hoverTooltip.style.left = (e.clientX + 12) + 'px';
-			hoverTooltip.style.top = (e.clientY + 16) + 'px';
-		});
-
-		for (const tile of tiles) {
-			const label = tile.querySelector('.gallery-item-tooltip')?.textContent?.trim();
-			if (!label) continue;
-			tile.addEventListener('mouseenter', () => {
-				hoverTooltip.textContent = label;
-				hoverTooltip.classList.add('is-visible');
-			});
-			tile.addEventListener('mouseleave', () => {
-				hoverTooltip.classList.remove('is-visible');
-			});
-		}
-	}
+	import '../lib/vellum';
 </script>

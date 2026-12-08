@@ -1,6 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import CornerNav from "../components/CornerNav.astro";
+import Crossword from "../components/Crossword.astro";
 import HoverPreviewLink from "../components/HoverPreviewLink.astro";
 import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
@@ -204,29 +205,33 @@ const formatDate = (date: string) => {
                 try {
                     var nav = performance.getEntriesByType("navigation")[0];
                     if (nav && nav.type === "reload") {
-                        ["info", "contact", "work"].forEach(function (name) {
+                        ["info", "contact", "work", "play"].forEach(function (name) {
                             sessionStorage.removeItem("shown-" + name);
                         });
                     }
-                    if (sessionStorage.getItem("shown-info")) root.setAttribute("data-shown-info", "");
-                    if (sessionStorage.getItem("shown-contact")) root.setAttribute("data-shown-contact", "");
-                    if (sessionStorage.getItem("shown-work")) root.setAttribute("data-shown-work", "");
+                    if (sessionStorage.getItem("shown-info") === "1") root.setAttribute("data-shown-info", "");
+                    if (sessionStorage.getItem("shown-contact") === "1") root.setAttribute("data-shown-contact", "");
+                    if (sessionStorage.getItem("shown-work") === "1") root.setAttribute("data-shown-work", "");
+                    // Play starts open until closed.
+                    if (sessionStorage.getItem("shown-play") !== "0") root.setAttribute("data-shown-play", "");
                 } catch (e) {}
             })();
         </script>
         <CornerNav current="home" />
+        <button type="button" class="theme-toggle scroll-toggle" aria-pressed="false" aria-keyshortcuts="S">
+            <span class="nav-shortcut">(S)</span>&nbsp;Scroll
+        </button>
         <main class="homepage-container home">
             <div class="content">
                 <h1 class="hero-intro">
-                    Jadden Picardal <span class="email">(she/her)</span> is a <span class="word-pink">designer</span> and <span class="word-blue">engineer</span>.
+                    Jadden Picardal <span class="email">(she/her)</span> is a designer and engineer.
                 </h1>
                 <p>
                     She loves <HoverPreviewLink
-                        class="plain-preview word-blue"
+                        class="plain-preview"
                         previewText="she is studying Computer Engineering at Purdue"
                     >computers</HoverPreviewLink> and <HoverPreviewLink
                         href="https://x.com/igarakii/status/2034432270375801233"
-                        class="word-pink"
                         target="_blank"
                         previewText="my showreel"
                     >videos</HoverPreviewLink>.<br />
@@ -247,7 +252,7 @@ const formatDate = (date: string) => {
                         previewSrc="/img/previews/infisical.webp"
                         previewAlt="Infisical homepage"
                     >Infisical</HoverPreviewLink>.</span><br />
-                    Making <span class="word-pink">videos</span> and <span class="word-pink">video games</span> with <span class="nowrap"><InlineAvatar
+                    Making videos and video games with <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/fruitjamms"
                         alt=""
                         width={20}
@@ -259,7 +264,7 @@ const formatDate = (date: string) => {
                         previewSrc="/img/previews/jamms.webp"
                         previewAlt="jam.ms preview"
                     >jamms</HoverPreviewLink>.</span><br />
-                    Previously, <span class="word-blue">motion</span> and <span class="word-blue">web</span> at <span class="nowrap"><InlineAvatar
+                    Previously, motion and web at <span class="nowrap"><InlineAvatar
                         src="https://avatars.githubusercontent.com/u/142772763?v=4"
                         alt=""
                         width={20}
@@ -277,7 +282,7 @@ const formatDate = (date: string) => {
                 <div class="reveal" data-reveal="contact">
                     <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="C"><span class="nav-shortcut reveal-shortcut">(C)&nbsp;</span>Contact<span class="reveal-arrow"></span></button>
                 <p class="reveal-content">
-                    Inquiries: <span class="word-pink">jadden [at] jam [dot] ms</span><br />
+                    Inquiries: jadden [at] jam [dot] ms<br />
                     <HoverPreviewLink
                         href="https://github.com/jaddenki"
                         target="_blank"
@@ -338,6 +343,13 @@ const formatDate = (date: string) => {
                     </ul>
                     </div>
                 </section>
+
+                <section class="reveal" data-reveal="play" aria-label="Crossword">
+                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="P"><span class="nav-shortcut reveal-shortcut">(P)&nbsp;</span>Play<span class="reveal-arrow"></span></button>
+                    <div class="reveal-content">
+                        <Crossword />
+                    </div>
+                </section>
             </div>
             <ImageGrid items={projects} />
         </main>
@@ -371,8 +383,7 @@ const formatDate = (date: string) => {
                     document.documentElement.toggleAttribute(`data-shown-${name}`, open);
                     label.setAttribute("aria-expanded", String(open));
                     try {
-                        if (open) sessionStorage.setItem(`shown-${name}`, "1");
-                        else sessionStorage.removeItem(`shown-${name}`);
+                        sessionStorage.setItem(`shown-${name}`, open ? "1" : "0");
                     } catch {}
                 };
                 toggles[label.getAttribute("aria-keyshortcuts")?.toLowerCase() ?? ""] = toggle;
