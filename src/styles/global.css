@@ -188,7 +188,6 @@ main {
     z-index: 5;
     pointer-events: none;
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
 .gallery-edge-blur-top {
@@ -211,22 +210,18 @@ main {
 
 .gallery-blur-layer:nth-child(1) {
     backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
 }
 
 .gallery-blur-layer:nth-child(2) {
     backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
 }
 
 .gallery-blur-layer:nth-child(3) {
     backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
 }
 
 .gallery-blur-layer:nth-child(4) {
     backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
 }
 
 .gallery-edge-blur-top .gallery-blur-layer:nth-child(1) {
@@ -981,7 +976,6 @@ body:has(.randomize-toggle) .grid-toggle {
         padding: 0.35rem 0.75rem;
         background: color-mix(in srgb, var(--bg) 92%, transparent);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
         opacity: 0;
         visibility: hidden;
@@ -1459,8 +1453,8 @@ main {
     }
 }
 
-/* Hovering a video lays a sheet of colored vellum over the screen. The
-   blur sits under a multiply tint, the same tint Color mode gives images.
+/* Hovering a video lays a sheet of colored vellum over the screen: a milky
+   layer under a multiply tint, the same tint Color mode gives images.
    A hole in both keeps the hovered video on top. */
 .vellum {
     position: fixed;
@@ -1481,8 +1475,6 @@ main {
 .vellum-blur {
     z-index: 20000;
     background: color-mix(in srgb, var(--bg) 30%, transparent);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
 }
 
 .vellum-color {
