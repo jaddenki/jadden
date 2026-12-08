@@ -96,7 +96,7 @@ html {
     font-size: var(--font-size);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-wrap: balance;
+    text-wrap: pretty;
 }
 
 /* Use literal colors, not var(): WebKit/Chrome drop custom properties on
@@ -1029,7 +1029,7 @@ body:has(.randomize-toggle) .grid-toggle {
 .blog-post-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: baseline;
     gap: var(--inner-gap);
     margin-bottom: calc(2 * var(--line));
 }
@@ -1105,10 +1105,6 @@ body:has(.randomize-toggle) .grid-toggle {
 .blog-post-body {
     line-height: var(--line);
     color: var(--soft);
-}
-
-.blog-post-body * {
-    text-wrap: pretty;
 }
 
 .blog-post-body > :first-child {

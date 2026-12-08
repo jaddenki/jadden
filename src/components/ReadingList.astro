@@ -108,8 +108,16 @@ const groups = [
 		grid-template-columns: 4.5em 1fr;
 		align-items: baseline;
 		gap: 1rem;
-		margin-bottom: 0.35rem;
-		line-height: 1.35;
+		line-height: var(--line);
+	}
+
+	/* Keep the list on the page's line rhythm. */
+	.reading-section .uses-sections {
+		gap: var(--line);
+	}
+
+	.reading-section .uses-section-title {
+		margin: 0;
 	}
 
 	.reading-date {

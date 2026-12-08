@@ -22,12 +22,13 @@
 <script>
 	// The top blur matches the bottom one, but grows with scrolling so
 	// nothing shows while the text still sits near the top. It starts
-	// halfway into column 6, clear of the first line of text, unless a
-	// column starts in column 6 (blog posts, narrow screens): then it
-	// starts in the gutter before that column.
+	// halfway into column 6, clear of the first line of text. If a column
+	// starts at column 6, or a blog post starts anywhere, the blur starts
+	// in the gutter before it.
 	const MAX = 80;
 	const blur = document.querySelector<HTMLElement>(".top-edge-blur");
 	const main = document.querySelector<HTMLElement>("main");
+	const post = document.querySelector<HTMLElement>(".blog-post");
 	const scrollers = [...document.querySelectorAll<HTMLElement>(".content, .projects-gallery, .blog-index, .blog-post")];
 
 	const place = () => {
@@ -47,6 +48,8 @@
 			const rect = scroller.getBoundingClientRect();
 			if (rect.left >= column6 - 1 && rect.left < left) left = rect.left - gap / 2;
 		}
+		const postRect = post?.getBoundingClientRect();
+		if (postRect?.width) left = Math.min(left, postRect.left - gap / 2);
 		blur.style.left = `${left}px`;
 		blur.style.width = `${innerWidth - left}px`;
 	};
@@ -58,7 +61,10 @@
 	};
 
 	for (const scroller of scrollers) scroller.addEventListener("scroll", update, { passive: true });
-	window.addEventListener("resize", place);
+	// Reading mode and the grid change the post's width, not the window's.
+	const observer = new ResizeObserver(place);
+	if (main) observer.observe(main);
+	if (post) observer.observe(post);
 	place();
 	update();
 </script>
