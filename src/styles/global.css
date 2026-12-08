@@ -69,8 +69,11 @@
     --skeleton-bg: #2a2a2a;
 }
 
+/* Color mode: text on a black highlight takes the page color, not white. */
 [data-accent] {
     --bg: #ecf865;
+    --highlight-bg: black;
+    --highlight-text: var(--bg);
 }
 
 /* Black text on the pink: white only reaches 3.1:1 here. */
@@ -80,7 +83,7 @@
     --muted: rgb(0 0 0 / 0.75);
     --soft: rgb(0 0 0 / 0.85);
     --highlight-bg: black;
-    --highlight-text: white;
+    --highlight-text: var(--bg);
 }
 
 /* Keep rem at the browser default; only text uses --font-size. */

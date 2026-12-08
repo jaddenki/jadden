@@ -329,7 +329,9 @@ for (let r = 0; r < rows.length; r++) {
         --cw-cell: min(calc(2 * var(--line)), calc((100cqw - 1px) / var(--cw-cols)));
     }
 
-    :global([data-theme="dark"]) .crossword {
+    /* Only the plain light page gets white squares. */
+    :global([data-theme="dark"]) .crossword,
+    :global([data-accent]) .crossword {
         --cw-paper: var(--bg);
     }
 
