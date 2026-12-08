@@ -45,7 +45,7 @@ const groups = [
 											rel="noopener noreferrer"
 											data-highlight={item.highlights.join("\n\n") || undefined}
 										>
-											{item.title}
+											<span class="reading-title">{item.title}</span>
 										</a>
 									</li>
 								);
@@ -124,6 +124,8 @@ const groups = [
 	}
 
 	.reading-link {
+		padding: 0;
+		margin: 0;
 		color: var(--text);
 		text-decoration: none;
 		justify-self: start;
@@ -136,8 +138,21 @@ const groups = [
 
 	.reading-link:hover,
 	.reading-link:focus-visible {
+		background: none;
 		color: var(--highlight-text);
 		text-decoration: none;
+	}
+
+	/* Inline so each wrapped line gets its own bar. */
+	.reading-title {
+		padding: 0 2px;
+		margin: 0 -2px;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	.reading-link:is(:hover, :focus-visible) .reading-title {
+		background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
 	}
 
 	.reading-preview {

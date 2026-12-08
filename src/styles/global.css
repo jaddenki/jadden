@@ -1015,14 +1015,14 @@ body:has(.randomize-toggle) .grid-toggle {
     grid-column: var(--secondary);
 }
 
-/* The post list is narrow, so posts sit one column left to balance it. */
+/* The post list is narrow, so the pair sits left of center. */
 @media (min-width: 1200px) {
     .blog-layout .blog-index {
-        grid-column: 3 / span 3;
+        grid-column: 2 / span 3;
     }
 
     .blog-layout .blog-post {
-        grid-column: 6 / span 4;
+        grid-column: 5 / span 4;
     }
 }
 

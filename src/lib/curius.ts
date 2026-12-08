@@ -7,47 +7,78 @@ export interface CuriusLink {
 	highlights: string[];
 }
 
-interface RawLink {
+interface RawBookmark {
 	id: number;
-	link: string;
-	title: string;
-	toRead: boolean | null;
-	createdDate: string;
-	highlights?: { highlight: string }[];
+	isToRead: boolean;
+	createdAt: string;
+	link: { url: string; title: string };
+	highlights?: { text: string }[];
 }
 
-const PAGE_SIZE = 30;
-const BATCH = 6;
-
-async function fetchPage(userId: number, page: number): Promise<RawLink[]> {
-	const res = await fetch(`https://curius.app/api/users/${userId}/links?page=${page}`);
-	if (!res.ok) return [];
-	const { userSaved } = (await res.json()) as { userSaved?: RawLink[] };
-	return userSaved ?? [];
+interface ListInput {
+	userId: string;
+	page: number;
+	limit: number;
+	filter?: "toRead";
 }
 
+const API = "https://curius.app/trpc";
+const LIMIT = 100;
+const MAX_PAGES = 20;
+
+async function fetchPage(input: ListInput): Promise<RawBookmark[]> {
+	const params = new URLSearchParams({ input: JSON.stringify(input) });
+	const res = await fetch(`${API}/bookmark.listByHandle?${params}`);
+	if (!res.ok) throw new Error(`Curius ${res.status}: ${await res.text()}`);
+	const json = (await res.json()) as { result?: { data?: { bookmarks?: RawBookmark[] } } };
+	return json.result?.data?.bookmarks ?? [];
+}
+
+async function fetchAll(userId: string, filter?: "toRead"): Promise<RawBookmark[]> {
+	const all: RawBookmark[] = [];
+	for (let page = 0; page < MAX_PAGES; page++) {
+		const items = await fetchPage({ userId, page, limit: LIMIT, filter });
+		all.push(...items);
+		if (items.length < LIMIT) break;
+	}
+	return all;
+}
+
+function toLink(item: RawBookmark): CuriusLink {
+	return {
+		id: item.id,
+		link: item.link.url,
+		title: item.link.title,
+		toRead: item.isToRead === true,
+		createdDate: item.createdAt,
+		highlights: (item.highlights ?? []).map((h) => h.text.trim()).filter(Boolean),
+	};
+}
+
+// The unfiltered list omits to-read items, so both lists are fetched.
 export async function fetchCuriusLinks(userId: number): Promise<CuriusLink[]> {
-	const raw: RawLink[] = [];
 	try {
-		for (let start = 0; start < 60; start += BATCH) {
-			const pages = await Promise.all(
-				Array.from({ length: BATCH }, (_, i) => fetchPage(userId, start + i)),
-			);
-			for (const page of pages) raw.push(...page);
-			if (pages.some((page) => page.length < PAGE_SIZE)) break;
-		}
-	} catch {}
+		const [read, toRead] = await Promise.all([
+			fetchAll(String(userId)),
+			fetchAll(String(userId), "toRead"),
+		]);
+		const seen = new Set<number>();
+		return [...toRead, ...read]
+			.filter((item) => !seen.has(item.id) && seen.add(item.id))
+			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+			.map(toLink);
+	} catch (error) {
+		console.error("[curius]", error);
+		return [];
+	}
+}
 
-	const seen = new Set<number>();
-	return raw
-		.filter((item) => !seen.has(item.id) && seen.add(item.id))
-		.sort((a, b) => b.createdDate.localeCompare(a.createdDate))
-		.map((item) => ({
-			id: item.id,
-			link: item.link,
-			title: item.title,
-			toRead: item.toRead === true,
-			createdDate: item.createdDate,
-			highlights: (item.highlights ?? []).map((h) => h.highlight.trim()).filter(Boolean),
-		}));
+export async function fetchRecentCurius(userId: number, count: number): Promise<CuriusLink[]> {
+	try {
+		const items = await fetchPage({ userId: String(userId), page: 0, limit: count });
+		return items.map(toLink);
+	} catch (error) {
+		console.error("[curius]", error);
+		return [];
+	}
 }
