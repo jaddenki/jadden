@@ -1,0 +1,37 @@
+---
+import BaseHead from "../components/BaseHead.astro";
+import EdgeBlur from "../components/EdgeBlur.astro";
+import PixelTrail from "../components/PixelTrail.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import Tools from "../components/Tools.astro";
+import "../styles/global.css";
+
+interface Props {
+	title: string;
+	description: string;
+	current?: "home" | "about" | "blog";
+	class?: string;
+	// Home's (S) Scroll drifts down the gallery.
+	scroll?: boolean;
+}
+
+const { title, description, current, class: className, scroll = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<slot name="head" />
+	</head>
+	<body>
+		<PixelTrail />
+		<main class={className}>
+			<!-- Inside main so it sits over the columns but under the header. -->
+			<EdgeBlur />
+			<SiteHeader current={current} />
+			<slot />
+		</main>
+		<Tools scroll={scroll} />
+	</body>
+</html>

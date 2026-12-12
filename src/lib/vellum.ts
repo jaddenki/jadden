@@ -42,7 +42,7 @@ if (grid && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 		hovered?.classList.remove("vellum-top");
 		tile.classList.add("vellum-top");
 		hovered = tile;
-		description.textContent = tile.querySelector(".gallery-item-tooltip")?.textContent?.trim() ?? "";
+		description.textContent = tile.dataset.description ?? "";
 		root.setAttribute("data-tint", tile.dataset.tint ?? "paper");
 		place();
 	};
@@ -122,12 +122,6 @@ if (grid && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 	button?.addEventListener("click", () => setAuto(!auto));
 	// Scrolling by hand takes back control.
 	gallery?.addEventListener("wheel", () => auto && setAuto(false), { passive: true });
-	document.addEventListener("keydown", (event) => {
-		if (!button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) return;
-		const target = event.target as HTMLElement | null;
-		if (target?.isContentEditable || target?.closest?.("input, textarea, select")) return;
-		if (event.key.toLowerCase() === "s") setAuto(!auto);
-	});
 	document.addEventListener("scroll", place, { capture: true, passive: true });
 	window.addEventListener("resize", place);
 }

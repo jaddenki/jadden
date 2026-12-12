@@ -9,6 +9,7 @@
 	},
 	{
 		"src": "/img/front/ridelikebike.webm",
+		"crf": 44,
 		"alt": "Drop It - Personal",
 		"aspectRatio": "1/1",
 		"posterTime": 1.8,
@@ -41,6 +42,7 @@
 	},
 	{
 		"src": "/img/front/hello_world.webm",
+		"crf": 44,
 		"alt": "Hello World - Personal",
 		"aspectRatio": "1/1",
 		"posterTime": 3.5,
@@ -105,6 +107,7 @@
 	},
 	{
 		"src": "/img/front/anklyosaur.webm",
+		"crf": 44,
 		"alt": "Anklyosaur - Personal",
 		"aspectRatio": "1/1",
 		"posterTime": 3.6,

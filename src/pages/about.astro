@@ -1,15 +1,11 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
-import CornerNav from "../components/CornerNav.astro";
 import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
-import RecentlyRead from "../components/RecentlyRead.astro";
-import RecentlyWatched from "../components/RecentlyWatched.astro";
+import jammsAvatar from "../assets/avatars/jamms.png";
 import HoverPreviewLink from "../components/HoverPreviewLink.astro";
 import Signature from "../components/Signature.astro";
-import SiteFooter from "../components/SiteFooter.astro";
+import Page from "../layouts/Page.astro";
 import { SITE_TITLE } from "../consts";
-import "../styles/global.css";
 
 const photos = [
     {
@@ -44,271 +40,144 @@ const photos = [
     },
 ];
 
-interface FavoriteEntryItem {
-    label: string;
-    href?: string;
-}
-interface FavoriteEntry {
-    topic: string;
-    items: FavoriteEntryItem[];
-}
-const favorites: FavoriteEntry[] = [
-    {
-        topic: "Game",
-        items: [
-            {
-                label: "Signalis",
-                href: "https://store.steampowered.com/app/1262350/SIGNALIS/",
-            },
-        ],
-    },
-    {
-        topic: "Artist",
-        items: [{ label: "The Marías", href: "https://www.themarias.us" }],
-    },
-    {
-        topic: "Movie",
-        items: [
-            {
-                label: "Look Back",
-                href: "https://en.wikipedia.org/wiki/Look_Back_(2024_film)",
-            },
-        ],
-    },
-];
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <BaseHead title={`about ${SITE_TITLE}`} description="what i'm up to." />
-    </head>
-    <body>
-        <CornerNav current="about" />
-        <main class="homepage-container about-layout">
-            <div class="content">
-                <section
-                    class="about-bio"
-                   
-                    aria-label="About me"
-                >
-                    <div class="about-year">
-                        <p>
-                            My name is Jadden. I'm an engineer and designer,
-                            soon to be based in San Francisco. Here's my
-                            provenance:
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2005</p>
-                        <p>
-                            I was born in Tacloban, in the Philippines. I
-                            learned how to walk on the beach because I didn't
-                            like falling on my grandma's tiled floors.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2007</p>
-                        <p>
-                            My family moved to Baltimore, Maryland. I don't remember
-                            much from this era. I just remember getting lost in the apartment complex
-                            often and missing my parents when one took the night shift.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2010</p>
-                        <p>
-                            We moved again, this time to Las Vegas. I spent
-                            most of my free time playing Minecraft.
-                        </p>
-                        <p>
-                            My parents never wanted to buy games for me, so I
-                            found an open-source cracked launcher and figured
-                            out how to get it running on my own.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2017</p>
-                        <p>I discovered a few programs:</p>
-                        <ul class="about-list">
-                            <li>Sony Vegas Pro</li>
-                            <li>Adobe After Effects</li>
-                            <li>Adobe Photoshop</li>
-                        </ul>
-                        <p>Then started an obsession in <span class="word-mark">design</span>.</p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2020</p>
-                        <p>
-                            I started posting anime edits on @igarakii. The
-                            reason was simple: I wanted to see my favorite
-                            characters rotate on my screen. The account reached 40k followers in its first few months.
-                        </p>
-                        <p>
-                            I also started an editing style that a lot of other editors picked up. I loved being a source of discourse as people would say my "style" was being stolen/overused.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2021</p>
-                        <p>
-                            I hacked my 3DS and started building custom mechanical keyboards. This is how I got into hardware.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2023</p>
-                        <p>
-                            I graduated high school and started studying Computer Engineering at Purdue. I was fascinated
-                            with the things people are capable of imagining
-                            and executing, and I had assumed that meant
-                            leaving <span class="word-mark">design</span> behind.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2025</p>
-                        <p>
-                            I published a game on Steam with my friends. We're still working on games together on the side.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2026</p>
-                        <p>
-                            I started posting design work on Twitter for fun,
-                            and it brought in a lot of freelance clients. I
-                            also landed a <span class="word-mark">design engineering</span> internship at a
-                            startup.
-                        </p>
-                        <p>
-                            Because of that, I opened up {" "}<InlineAvatar
-                                src="https://avatars.githubusercontent.com/fruitjamms"
-                                alt="jamms github pfp"
-                                width={20}
-                                height={20}
-                                class="inline-avatar"
-                            />
-                            <HoverPreviewLink
-                                href="https://jam.ms"
-                                target="_blank"
-                                previewSrc="/img/previews/jamms.webp"
-                                previewAlt="jam.ms preview">jamms</HoverPreviewLink
-                            >, the
-                            game studio I started with my friends, as a broader
-                            creative studio. We now take on videos, software, and other
-                            design work for clients.
-                        </p>
-                        <p>
-                            It's strange to think all of this started with
-                            wanting to see anime characters rotate.
-                        </p>
-                    </div>
-                    <div class="about-year">
-                        <p class="about-year-label">2027</p>
-                        <p>
-                            I'll move to SF and start working at the startup
-                            full time.
-                        </p>
-                    </div>
-
-                    <div class="about-year">
-                        <p>
-                            What I make starts from an obsession: a song I
-                            can't get out of my head, a scene I keep replaying,
-                            a small detail that keeps me up at night.
-                        </p>
-                        <p>
-                            I'm inspired by sincere projects and ideas. The
-                            best of them stay with me for a long time, and I
-                            want my work to do the same for others.
-                        </p>
-                    </div>
-
-                    <p class="mb-8">
-                        Reach me: jadden [at] jam [dot] ms
-                    </p>
-                    <div>
-                        <Signature style="margin-top: 1rem" />
-                    </div>
-                </section>
+<Page title={`about ${SITE_TITLE}`} description="what i'm up to." current="about">
+    <div class="content">
+        <section class="about-bio" aria-label="About me">
+            <div class="about-year">
+                <p>
+                    My name is Jadden. I'm an engineer and designer,
+                    soon to be based in San Francisco. Here's my
+                    provenance:
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2005</p>
+                <p>
+                    I was born in Tacloban, in the Philippines. I
+                    learned how to walk on the beach because I didn't
+                    like falling on my grandma's tiled floors.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2007</p>
+                <p>
+                    My family moved to Baltimore, Maryland. I don't remember
+                    much from this era. I just remember getting lost in the apartment complex
+                    often and missing my parents when one took the night shift.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2010</p>
+                <p>
+                    We moved again, this time to Las Vegas. I spent
+                    most of my free time playing Minecraft.
+                </p>
+                <p>
+                    My parents never wanted to buy games for me, so I
+                    found an open-source cracked launcher and figured
+                    out how to get it running on my own.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2017</p>
+                <p>I discovered a few programs:</p>
+                <ul class="about-list">
+                    <li>Sony Vegas Pro</li>
+                    <li>Adobe After Effects</li>
+                    <li>Adobe Photoshop</li>
+                    <li>Paint Tool SAI</li>
+                    <li>FlipaClip</li>
+                </ul>
+                <p>The rest is history.</p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2020</p>
+                <p>
+                    I started posting anime edits on @igarakii. The
+                    reason was simple: I wanted to see my favorite
+                    characters rotate on my screen. The account reached 40k followers in its first few months.
+                </p>
+                <p>
+                    I also started an editing style that a lot of other editors picked up. I loved being a source of discourse as people would say my "style" was being stolen/overused.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2021</p>
+                <p>
+                    I hacked my 3DS and started building custom mechanical keyboards. This is how I got into hardware.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2023</p>
+                <p>
+                    I graduated high school and started studying Computer Engineering at Purdue. I was fascinated
+                    with the things people are capable of imagining
+                    and executing, and I had assumed that meant
+                    leaving <span class="word-mark">design</span> behind.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2025</p>
+                <p>
+                    I published a game on Steam with my friends. We're still working on games together on the side.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2026</p>
+                <p>
+                    I started posting design work on Twitter for fun,
+                    and it brought in a lot of freelance clients. I
+                    also landed a <span class="word-mark">design engineering</span> internship at a
+                    startup.
+                </p>
+                <p>
+                    Because of that, I opened up <span class="nowrap"><InlineAvatar src={jammsAvatar} />
+                    <HoverPreviewLink
+                        href="https://jam.ms"
+                        target="_blank"
+                        previewSrc="/img/previews/jamms.webp"
+                        previewAlt="jam.ms preview">jamms</HoverPreviewLink
+                    ></span>, the
+                    game studio I started with my friends, as a broader
+                    creative studio. We now take on videos, software, and other
+                    design work for clients.
+                </p>
+                <p>
+                    It's strange to think all of this started with
+                    wanting to see anime characters rotate.
+                </p>
+            </div>
+            <div class="about-year">
+                <p class="about-year-label">2027</p>
+                <p>
+                    I'll move to SF and start working at the startup
+                    full time.
+                </p>
             </div>
 
-            <!-- <aside class="content-sidebar"> -->
-            <!-- <section class="favorites-section"> -->
-            <!-- <p class="section-heading">Things I like:</p>
-                    <ul class="section-list">
-                        {
-                            favorites.length > 0 ? (
-                                favorites.map((entry) => (
-                                    <li class="section-item">
-                                        <div class="section-row section-row-favorites">
-                                            <span class="favorite-topic">
-                                                {entry.topic}
-                                            </span>
-                                            <span
-                                                class="favorite-dots"
-                                                aria-hidden="true"
-                                            />
-                                            <span class="favorite-items">
-                                                {entry.items.map((item) =>
-                                                    item.href ? (
-                                                        <a
-                                                            href={item.href}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            class="section-link"
-                                                        >
-                                                            {item.label}
-                                                        </a>
-                                                    ) : (
-                                                        <span class="section-meta">
-                                                            {item.label}
-                                                        </span>
-                                                    ),
-                                                )}
-                                            </span>
-                                        </div>
-                                    </li>
-                                ))
-                            ) : (
-                                <li class="section-item">
-                                    <span class="section-meta">
-                                        i love nothing
-                                    </span>
-                                </li>
-                            )
-                        }
-                    </ul> -->
-            <!-- </section> -->
+            <div class="about-year">
+                <p>
+                    What I make starts from an obsession: a song I
+                    can't get out of my head, a scene I keep replaying,
+                    a small detail that keeps me up at night.
+                </p>
+                <p>
+                    I'm inspired by sincere projects and ideas. The
+                    best of them stay with me for a long time, and I
+                    want my work to do the same for others.
+                </p>
+            </div>
 
-            <!-- <RecentlyRead />
-                <RecentlyWatched /> -->
-            <!-- </aside> -->
+            <p>
+                Reach me: jadden [at] jam [dot] ms
+            </p>
+            <div>
+                <Signature style="margin-top: 1rem" />
+            </div>
+        </section>
+    </div>
 
-            <ImageGrid items={photos} />
-        </main>
-
-        <SiteFooter />
-        <script>
-            document.addEventListener(
-                "wheel",
-                (event) => {
-                    const gallery =
-                        document.querySelector<HTMLElement>(
-                            ".projects-gallery",
-                        );
-                    if (!gallery) return;
-                    const column = event.target instanceof Element ? event.target.closest<HTMLElement>(".content") : null;
-                    if (column && column.scrollHeight > column.clientHeight) return;
-                    if (
-                        event.target instanceof Node &&
-                        gallery.contains(event.target)
-                    )
-                        return;
-                    gallery.scrollBy({
-                        top: event.deltaY,
-                        behavior: "auto",
-                    });
-                },
-                { passive: true },
-            );
-        </script>
-    </body>
-</html>
+    <ImageGrid items={photos} />
+</Page>

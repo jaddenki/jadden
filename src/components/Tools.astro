@@ -1,0 +1,17 @@
+---
+import AccentToggle from "./AccentToggle.astro";
+import GridToggle from "./GridToggle.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import Toggle from "./Toggle.astro";
+import WebringNav from "./WebringNav.astro";
+
+const { scroll = false } = Astro.props as { scroll?: boolean };
+---
+
+<div class="tools">
+	{scroll && <Toggle k="s" class="scroll-toggle" pressed>Scroll</Toggle>}
+	<GridToggle />
+	<AccentToggle />
+	<ThemeToggle />
+	<WebringNav />
+</div>

@@ -1,12 +1,3 @@
-@font-face {
-    font-family: "PolySans";
-    src: url("/fonts/PolySans-Slim.woff2") format("woff2");
-    webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    font-weight: 200;
-    font-style: normal;
-    font-display: block;
-}
 :root {
     color-scheme: light;
     --font-size: 0.9375rem;
@@ -17,9 +8,6 @@
     --reading-bg: #f3ead8;
     --highlight-bg: black;
     --highlight-text: white;
-    --skeleton-bg: #e8e8e8;
-    --z-preview: 1000;
-    --z-loading: 10001;
 
     /* Layout grid: every page sits on these columns and this rhythm. */
     --cols: 12;
@@ -30,12 +18,17 @@
     --line: 1.5rem;
     /* Highlights hug the text, not the full line box. */
     --highlight-h: 1.1em;
+    --highlight: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
     --label-col: 5em;
     --inner-gap: 1rem;
     /* Two columns, centered on the page: cols 3–10. */
     --primary: 3 / span 4;
     --secondary: 7 / span 4;
     --center: 5 / span 4;
+    /* The header row spans both columns. */
+    --frame: 3 / span 8;
+    /* Blog: a narrow list, the post in the page's center. */
+    --index: 3 / span 2;
 }
 
 @media (max-width: 1199px) {
@@ -43,6 +36,8 @@
         --primary: 1 / span 5;
         --secondary: 6 / span 5;
         --center: 4 / span 6;
+        --frame: 1 / span 10;
+        --index: 1 / span 3;
     }
 }
 
@@ -54,6 +49,8 @@
         --primary: 1 / -1;
         --secondary: 1 / -1;
         --center: 1 / -1;
+        --frame: 1 / -1;
+        --index: 1 / -1;
     }
 }
 
@@ -66,7 +63,6 @@
     --reading-bg: #1c1710;
     --highlight-bg: white;
     --highlight-text: black;
-    --skeleton-bg: #2a2a2a;
 }
 
 /* Color mode: text on a black highlight takes the page color, not white. */
@@ -86,22 +82,17 @@
     --highlight-text: var(--bg);
 }
 
-/* Keep rem at the browser default; only text uses --font-size. */
-html {
-    font-size: 100%;
-}
-
 * {
-    font-family: "PolySans", Arial, sans-serif;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: var(--font-size);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-wrap: pretty;
+    /* Only the style, so nowrap still reaches inline children. */
+    text-wrap-style: pretty;
+    overscroll-behavior: none;
 }
 
-/* Use literal colors, not var(): WebKit/Chrome drop custom properties on
-   ::selection `color` (but honor them on background), which left selected text
-   black-on-black. Split by theme instead. */
+/* Literal colors: browsers drop var() in ::selection color. */
 *::selection {
     background-color: #ff4c9c;
     color: black;
@@ -118,9 +109,9 @@ body {
     padding: 0;
 }
 
-/* Paint the theme color on the root canvas so the browser never shows its
-   default white/black between navigations or when restoring the tab. */
+/* rem stays the browser default; the canvas takes the theme color. */
 html {
+    font-size: 100%;
     background: var(--bg);
 }
 
@@ -134,12 +125,15 @@ body {
 }
 
 main {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-height: 0;
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: var(--line) minmax(0, 1fr);
     column-gap: var(--gutter);
+    row-gap: var(--line);
     padding: var(--margin) var(--page-x);
     box-sizing: border-box;
 }
@@ -156,6 +150,7 @@ main {
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
+    grid-row: 2;
 }
 
 .content::-webkit-scrollbar,
@@ -171,28 +166,25 @@ main {
     z-index: 999;
 }
 
-.content p {
-    margin: 0 0 var(--line);
-}
-
-.content .section-label {
-    margin-bottom: 0;
-    color: var(--muted);
-}
-
-/* Progressive blur up from the bottom of the screen. Each layer doubles
-   the blur and shows only in a band overlapping its neighbors, so the
-   steps melt into one smooth ramp. It sits over main (z 1) and under the
-   fixed controls (z 999), and its height matches the columns' bottom
-   padding so the last line can scroll clear of it. */
+/* Progressive blur: each layer doubles the blur in its own band. */
+.top-edge-blur,
 .gallery-edge-blur {
     position: fixed;
-    bottom: 0;
     left: 0;
     width: 100%;
-    height: calc(var(--margin) + 4 * var(--line));
-    z-index: 5;
+    z-index: 1000;
     pointer-events: none;
+}
+
+.gallery-edge-blur {
+    bottom: 0;
+    height: calc(var(--margin) + 4 * var(--line));
+}
+
+.top-edge-blur {
+    --direction: to top;
+    top: 0;
+    height: 0;
 }
 
 .gallery-blur-layer {
@@ -207,32 +199,17 @@ main {
     );
 }
 
-/* The top version flips the ramp: heaviest at the screen's top edge. */
-.top-edge-blur {
-    --direction: to top;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 0;
-    z-index: 5;
-    pointer-events: none;
-}
-
-.gallery-blur-layer:nth-child(1) { --i: 0; backdrop-filter: blur(0.25px); }
-.gallery-blur-layer:nth-child(2) { --i: 1; backdrop-filter: blur(0.5px); }
-.gallery-blur-layer:nth-child(3) { --i: 2; backdrop-filter: blur(1px); }
-.gallery-blur-layer:nth-child(4) { --i: 3; backdrop-filter: blur(2px); }
-.gallery-blur-layer:nth-child(5) { --i: 4; backdrop-filter: blur(4px); }
-.gallery-blur-layer:nth-child(6) { --i: 5; backdrop-filter: blur(8px); }
-.gallery-blur-layer:nth-child(7) { --i: 6; backdrop-filter: blur(16px); }
-.gallery-blur-layer:nth-child(8) { --i: 7; backdrop-filter: blur(32px); }
-
 .projects-gallery {
     grid-column: var(--secondary);
-    margin-top: calc(-1 * var(--margin));
-    padding-top: var(--margin);
     padding-bottom: var(--margin);
+}
+
+/* The right column runs to the screen's top edge, under the header. */
+.projects-gallery,
+.blog-post {
+    grid-row: 1 / -1;
+    margin-top: calc(-1 * var(--margin));
+    padding-top: calc(var(--margin) + 2 * var(--line));
 }
 
 .gallery-grid {
@@ -243,13 +220,11 @@ main {
 }
 
 .gallery-grid > * {
+    position: relative;
     display: flex;
     min-height: 0;
     overflow: hidden;
-    cursor: default;
-}
-
-.gallery-grid a {
+    aspect-ratio: var(--aspect-ratio);
     cursor: default;
 }
 
@@ -261,10 +236,6 @@ main {
     .gallery-grid > *:hover .gallery-image,
     .grid-highlight .gallery-image {
         filter: none;
-    }
-
-    [data-accent] .gallery-grid > * {
-        position: relative;
     }
 
     [data-accent] .gallery-grid > *::after {
@@ -282,26 +253,12 @@ main {
     }
 }
 
-.gallery-item-square {
-    position: relative;
-    aspect-ratio: 1;
-}
-
-.gallery-grid a.gallery-item-square {
-    display: block;
-}
-
 .gallery-image {
     width: 100%;
     height: 100%;
     aspect-ratio: var(--aspect-ratio, 1);
     display: block;
     object-fit: cover;
-}
-
-.gallery-video-tile {
-    position: relative;
-    aspect-ratio: var(--aspect-ratio);
 }
 
 button.gallery-video-tile {
@@ -351,10 +308,6 @@ button.gallery-video-tile[data-playing="true"] {
     cursor: default;
 }
 
-.gallery-item-tooltip {
-    display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .gallery-image {
         filter: none;
@@ -370,24 +323,15 @@ a {
 
 a:hover,
 a:focus-visible,
-.webring-link:hover,
-.webring-link:focus-visible,
-.back-link:hover,
-.back-link:focus-visible,
 .theme-toggle:hover,
-.theme-toggle:focus-visible,
-.section-link:hover,
-.section-link:focus-visible {
-    background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
+.theme-toggle:focus-visible {
+    background: var(--highlight);
     color: var(--highlight-text);
     text-decoration: none;
 }
 
 .theme-toggle:focus-visible,
-a:focus-visible,
-.webring-link:focus-visible,
-.back-link:focus-visible,
-.section-link:focus-visible {
+a:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
@@ -408,41 +352,60 @@ a:focus-visible,
     box-shadow: 0 0 0 0.5px color-mix(in srgb, currentColor 8%, transparent);
 }
 
-[data-theme="dark"] .inline-avatar-invert-dark {
-    filter: invert(1);
-}
-
 .email {
     color: var(--muted);
+}
+
+/* Inside a highlighted link it takes the highlight's text color. */
+a:is(:hover, :focus-visible) .email {
+    color: inherit;
 }
 
 p {
     margin: 0 0 var(--line);
 }
 
-.corner-nav {
-    position: fixed;
-    top: var(--margin);
-    right: var(--page-x);
+/* Header row: name on the left, pages on the right, over both columns. */
+.site-header {
+    grid-column: var(--frame);
+    grid-row: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
     /* Above .content (999) so the open menu receives clicks on mobile. */
     z-index: 10000;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
+    /* Transparent: the gallery under the gap stays scrollable. */
+    pointer-events: none;
 }
 
-/* Tight highlight box, but rows keep the 1-line pitch. */
+.site-header > * {
+    pointer-events: auto;
+}
+
+.site-name {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.corner-nav {
+    position: relative;
+}
+
+.corner-nav-menu {
+    display: flex;
+    gap: var(--inner-gap);
+}
+
+/* Tight highlight box on the line. */
 .corner-nav-link {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
     line-height: 1;
-    margin-block: calc((var(--line) - 1em) / 2);
-    margin-right: -2px;
     color: var(--muted);
     text-decoration: none;
     padding: 0 2px;
+    margin: 0 -2px;
 }
 
 .corner-nav-link.is-current {
@@ -511,35 +474,33 @@ p {
     transform: translateY(-5px) rotate(-45deg);
 }
 
-.corner-nav-menu {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-}
-
-footer {
+/* Every control in one stack, bottom right, outside both columns.
+   Above the vellum so Scroll can stop it. */
+.tools {
     position: fixed;
     bottom: calc(var(--margin) + env(safe-area-inset-bottom));
     right: var(--page-x);
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    z-index: 999;
+    z-index: 20003;
 }
 
-footer > * {
+.tools > :is(.theme-toggle, .webring-nav) {
     display: flex;
     align-items: center;
     height: var(--line);
+    margin: 0;
+    position: relative;
 }
 
-footer .theme-toggle {
-    margin-right: 0;
-}
-
-footer .webring-link {
+.tools .webring-link {
     min-width: 0;
+}
+
+[data-tint="blue"] .tools :is(.theme-toggle, .webring-link),
+[data-tint="pink"] .tools :is(.theme-toggle, .webring-link) {
+    color: white;
 }
 
 .webring-nav {
@@ -549,13 +510,9 @@ footer .webring-link {
     align-items: center;
 }
 
-.webring-link,
-.back-link {
+.webring-link {
     color: var(--muted);
     text-decoration: none;
-}
-
-.webring-link {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -565,10 +522,6 @@ footer .webring-link {
 
 .webring-logo {
     padding: 0 0.25rem;
-}
-
-.back-link {
-    padding: 0;
 }
 
 /* Year in the label column, story beside it, matching the project list. */
@@ -603,128 +556,52 @@ footer .webring-link {
     margin-right: 0.75em;
 }
 
-.about-layout .gallery-item-tooltip {
-    display: none;
-}
-
 .section-heading {
     margin: 0 0 0.75rem 0;
     color: var(--muted);
 }
 
-.section-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.section-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.section-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-}
-
-.section-date {
-    flex-shrink: 0;
-}
-
-.section-link {
-    color: var(--text);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-color: #ccc;
-    padding: 0;
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    width: 32ch;
-    text-overflow: ellipsis;
-}
-
-.section-tag,
-.section-meta,
-.section-date,
-.favorite-topic {
-    color: var(--muted);
-}
-
-.favorite-topic {
-    flex-shrink: 0;
-}
-
-.favorite-dots {
-    flex: 1;
-    min-width: 0.5rem;
-    overflow: hidden;
-}
-
-.favorite-dots::after {
-    content: "................................................................................................................................................................................................";
-    display: inline-block;
-    color: var(--muted);
-    letter-spacing: 0.15em;
-    white-space: nowrap;
-    vertical-align: baseline;
-}
-
-.section-row-favorites {
-    flex-wrap: wrap;
-    width: 100%;
-    gap: 0.5rem 0;
-}
-
-.section-row-favorites .favorite-items {
-    flex-shrink: 0;
-}
-
-.favorite-items {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0 0.35em;
-    align-items: baseline;
-    justify-content: flex-end;
-}
-
-.favorite-items .section-link {
-    display: inline;
-    width: auto;
-    white-space: nowrap;
-}
-
-.section-skeleton .skeleton-line {
-    display: block;
-    height: 1em;
-    background: var(--skeleton-bg);
-    border-radius: 2px;
-}
-
-.section-skeleton .skeleton-title {
-    width: 24ch;
-}
-
-.section-skeleton .skeleton-meta {
-    width: 6ch;
-}
-
 .hover-preview-float {
-    z-index: var(--z-preview);
+    position: fixed;
+    z-index: 1000;
+    width: max-content;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hover-preview-float img {
+    display: block;
+    object-fit: cover;
+}
+
+.hover-preview-float.is-multiple {
+    display: flex;
+    gap: 2px;
+}
+
+.is-single img {
+    width: 100%;
+    height: 100%;
 }
 
 .hover-preview-text {
     display: block;
-    padding: 0 4px 3px;
+    padding: 0 4px 1px;
+    line-height: 1.2;
     background: var(--text);
     color: var(--bg);
     white-space: pre;
+}
+
+.hover-preview-text.is-wrap {
+    padding: 0 4px 3px;
+    line-height: var(--line);
+    max-width: 280px;
+    white-space: pre-wrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 12;
+    overflow: hidden;
 }
 
 /* Photo previews sink into the page: multiply on light, screen on dark. */
@@ -748,59 +625,7 @@ footer .webring-link {
     cursor: pointer;
 }
 
-/* (G) shows the layout grid: 12 columns. */
-.grid-toggle {
-    position: fixed;
-    bottom: calc(var(--margin) + env(safe-area-inset-bottom));
-    left: var(--page-x);
-    height: var(--line);
-    margin: 0;
-    z-index: 999;
-}
-
-/* Scroll sits in the top-left corner, above the vellum so it can stop. */
-.scroll-toggle {
-    position: fixed;
-    top: var(--margin);
-    left: var(--page-x);
-    height: var(--line);
-    margin: 0;
-    z-index: 20003;
-}
-
-.scroll-toggle[aria-pressed="true"]:not(:hover, :focus-visible) {
-    color: var(--text);
-}
-
-[data-tint="blue"] .scroll-toggle.scroll-toggle,
-[data-tint="pink"] .scroll-toggle.scroll-toggle {
-    color: white;
-}
-
-/* Randomize sits under Grid in the bottom-left corner. */
-.randomize-toggle {
-    position: fixed;
-    bottom: calc(var(--margin) + env(safe-area-inset-bottom));
-    left: var(--page-x);
-    height: var(--line);
-    margin: 0;
-    z-index: 999;
-}
-
-.randomize-hint {
-    position: absolute;
-    left: calc(100% + var(--inner-gap));
-    background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
-    color: var(--highlight-text);
-    white-space: nowrap;
-    pointer-events: none;
-}
-
-body:has(.randomize-toggle) .grid-toggle {
-    bottom: calc(var(--margin) + var(--line) + env(safe-area-inset-bottom));
-}
-
-.grid-toggle[aria-pressed="true"]:not(:hover, :focus-visible) {
+:is(.scroll-toggle, .grid-toggle, .reading-toggle)[aria-pressed="true"]:not(:hover, :focus-visible) {
     color: var(--text);
 }
 
@@ -840,7 +665,9 @@ body:has(.randomize-toggle) .grid-toggle {
     text-decoration: none;
 }
 
-.uses-list {
+.uses-list,
+.blog-index-list,
+.layers {
     list-style: none;
     padding: 0;
     margin: 0;
@@ -906,7 +733,6 @@ body:has(.randomize-toggle) .grid-toggle {
     main {
         grid-template-rows: none;
         row-gap: var(--line);
-        padding-top: calc(var(--margin) + 2 * var(--line));
     }
 
     .content,
@@ -916,6 +742,7 @@ body:has(.randomize-toggle) .grid-toggle {
         margin: 0;
         padding: 0;
         overflow: visible;
+        grid-row: auto;
     }
 
     .projects-gallery {
@@ -923,16 +750,15 @@ body:has(.randomize-toggle) .grid-toggle {
     }
 
     /* Hamburger icon centered on the first line, flush to the margin. */
-    .corner-nav {
-        top: calc(var(--margin) - 10px);
-        right: calc(var(--page-x) - 11px);
-    }
-
     .corner-nav-toggle {
         display: flex;
+        margin: -8px -11px -8px 0;
     }
 
     .corner-nav-menu {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
         position: absolute;
         top: calc(100% + 0.25rem);
         right: 0;
@@ -961,15 +787,9 @@ body:has(.randomize-toggle) .grid-toggle {
     }
 }
 
-/* /blog: post index in the primary column, post in the secondary column. */
+/* /blog: a narrow post index, the post centered on the page. */
 .blog-index {
-    grid-column: var(--primary);
-}
-
-.blog-index-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    grid-column: var(--index);
 }
 
 .blog-index-section + .blog-index-section {
@@ -1001,7 +821,7 @@ body:has(.randomize-toggle) .grid-toggle {
 }
 
 .blog-index-link.is-current {
-    background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
+    background: var(--highlight);
     color: var(--highlight-text);
     text-decoration: none;
 }
@@ -1012,18 +832,7 @@ body:has(.randomize-toggle) .grid-toggle {
 }
 
 .blog-post {
-    grid-column: var(--secondary);
-}
-
-/* The post list is narrow, so the pair sits left of center. */
-@media (min-width: 1200px) {
-    .blog-layout .blog-index {
-        grid-column: 2 / span 3;
-    }
-
-    .blog-layout .blog-post {
-        grid-column: 5 / span 4;
-    }
+    grid-column: var(--center);
 }
 
 .blog-post-header {
@@ -1038,10 +847,6 @@ body:has(.randomize-toggle) .grid-toggle {
     flex-shrink: 0;
     margin-right: 0;
     padding: 0 2px;
-}
-
-.reading-toggle[aria-pressed="true"]:not(:hover, :focus-visible) {
-    color: var(--text);
 }
 
 /* Reading mode: warm paper, the post alone in the center, chrome hidden
@@ -1066,7 +871,7 @@ body:has(.randomize-toggle) .grid-toggle {
 
 /* Only hide where hover can bring things back. */
 @media (hover: hover) {
-    [data-reading] body:has(.reading-toggle) :is(.corner-nav, footer, .grid-toggle):not(:hover, :focus-within) {
+    [data-reading] body:has(.reading-toggle) :is(.site-header, .tools):not(:hover, :focus-within) {
         opacity: 0;
     }
 
@@ -1111,14 +916,14 @@ body:has(.randomize-toggle) .grid-toggle {
     margin-top: 0;
 }
 
-.blog-post-body p {
-    margin: 0 0 var(--line);
-}
-
 .blog-post-body ul,
 .blog-post-body ol {
     margin: 0 0 var(--line);
     padding-left: 1.25em;
+}
+
+.blog-post-body ul {
+    list-style-type: "–  ";
 }
 
 .blog-post-body ul ul,
@@ -1160,25 +965,25 @@ body:has(.randomize-toggle) .grid-toggle {
     color: var(--muted);
 }
 
-/* Footer controls live in the hamburger menu on mobile. */
+/* Color, Dark Mode and the webring live in the hamburger menu on mobile. */
 .corner-nav-extras,
 .blog-back {
     display: none;
 }
 
+kbd {
+    font: inherit;
+}
+
 /* Keyboard shortcut hints mean nothing on touch screens. */
 @media (hover: none) {
-    .accent-shortcut,
-    .theme-shortcut,
-    .reading-shortcut,
-    .nav-shortcut {
+    kbd {
         display: none;
     }
 }
 
 @media (max-width: 768px) {
-    footer,
-    .grid-toggle {
+    .tools {
         display: none;
     }
 
@@ -1253,20 +1058,6 @@ body:has(.randomize-toggle) .grid-toggle {
     pointer-events: none;
 }
 
-main {
-    position: relative;
-    z-index: 1;
-}
-
-/* Below 1200px the text starts at the left edge, under the grid toggle. */
-@media (max-width: 1199px) {
-    .grid-toggle,
-    .randomize-toggle,
-    .scroll-toggle {
-        display: none;
-    }
-}
-
 /* Gray marker on "design", where the two sides meet. */
 .content .word-mark {
     --mark: color-mix(in srgb, var(--text) 12%, var(--bg));
@@ -1296,7 +1087,7 @@ main {
     }
 }
 
-/* Info, Links and Work hide behind a label until shown. Without JS, all show. */
+/* Reveal.astro: a label that shows or hides its section. */
 .reveal-label {
     display: block;
     margin: 0;
@@ -1311,7 +1102,7 @@ main {
 }
 
 /* Without JS every section shows, so the keys mean nothing. */
-:root:not([data-collapsible]) .reveal-shortcut {
+:root:not([data-collapsible]) .reveal-label kbd {
     display: none;
 }
 
@@ -1320,18 +1111,16 @@ main {
     content: " >";
 }
 
-[data-shown-info] [data-reveal="info"] .reveal-arrow::after,
-[data-shown-contact] [data-reveal="contact"] .reveal-arrow::after,
-[data-shown-work] [data-reveal="work"] .reveal-arrow::after,
-[data-shown-play] [data-reveal="play"] .reveal-arrow::after {
+[data-collapsible] .reveal[data-open] .reveal-arrow::after {
     content: " <";
 }
 
-[data-collapsible]:not([data-shown-info]) [data-reveal="info"] .reveal-content,
-[data-collapsible]:not([data-shown-contact]) [data-reveal="contact"] .reveal-content,
-[data-collapsible]:not([data-shown-work]) [data-reveal="work"] .reveal-content,
-[data-collapsible]:not([data-shown-play]) [data-reveal="play"] .reveal-content {
+[data-collapsible] .reveal:not([data-open]) .reveal-content {
     display: none;
+}
+
+.reveal-content .line {
+    display: block;
 }
 
 .hero-intro {
@@ -1339,13 +1128,8 @@ main {
     font-weight: inherit;
 }
 
-.layers {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
 .layer {
+    position: relative;
     display: grid;
     grid-template-columns: var(--label-col) minmax(0, 1fr) auto;
     column-gap: var(--inner-gap);
@@ -1362,11 +1146,7 @@ main {
     cursor: default;
 }
 
-/* The title's hit area covers the row, so the row opens its preview. */
-.layer {
-    position: relative;
-}
-
+/* The title's hit area covers the row. */
 .layer a::after {
     content: "";
     position: absolute;
@@ -1384,7 +1164,7 @@ main {
 /* The whole row highlights, not only the title. */
 .layer:hover,
 .layer:focus-within {
-    background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
+    background: var(--highlight);
 }
 
 .layer:is(:hover, :focus-within) > *,
@@ -1497,30 +1277,7 @@ main {
     color: var(--text);
 }
 
-/* Dragged text blocks float above the page. */
-.drag-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.drag-layer > * {
-    position: absolute;
-    pointer-events: auto;
-}
-
-.is-dragging,
-.is-dragging * {
-    cursor: grabbing !important;
-    user-select: none;
-}
-
-/* The site is static: states switch instantly, nothing animates. */
+/* The site is static: nothing animates or transitions. */
 *,
 *::before,
 *::after {

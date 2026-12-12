@@ -1,27 +1,19 @@
 export {};
 
-type Connection = EventTarget & { saveData?: boolean };
-const connection = (navigator as Navigator & { connection?: Connection }).connection;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const desktop = window.matchMedia('(min-width: 769px)');
-const allowAutoplay = () => !reducedMotion.matches && !connection?.saveData;
+const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const desktop = matchMedia('(min-width: 769px)');
+const autoplay = () => !reducedMotion.matches && !connection?.saveData;
 
 for (const gallery of document.querySelectorAll<HTMLElement>('.projects-gallery')) {
 	const videos = [...gallery.querySelectorAll<HTMLVideoElement>('video[data-src]')];
-	if (!videos.length) continue;
+	const nearby = new Set<HTMLVideoElement>();
+	const visible = new Set<HTMLVideoElement>();
+	const clicked = new Set<HTMLVideoElement>();
+	const tileOf = (video: HTMLVideoElement) => video.closest<HTMLElement>('.gallery-video-tile')!;
 
-	let pageHidden = false;
-	const states = new Map(videos.map((video) => [video, {
-		nearby: false,
-		visible: false,
-		manual: null as 'play' | 'pause' | null,
-	}]));
-
-	const shouldPlay = (video: HTMLVideoElement) => {
-		const state = states.get(video)!;
-		return state.visible && !document.hidden && !pageHidden &&
-			state.manual !== 'pause' && (state.manual === 'play' || allowAutoplay());
-	};
+	const shouldPlay = (video: HTMLVideoElement) =>
+		visible.has(video) && !document.hidden && (clicked.has(video) || autoplay());
 
 	const load = (video: HTMLVideoElement) => {
 		if (video.hasAttribute('src')) return;
@@ -32,28 +24,26 @@ for (const gallery of document.querySelectorAll<HTMLElement>('.projects-gallery'
 	};
 
 	const updateControl = (video: HTMLVideoElement) => {
-		const tile = video.closest<HTMLElement>('.gallery-video-tile')!;
+		const tile = tileOf(video);
 		tile.dataset.playing = String(!video.paused);
-		if (tile instanceof HTMLButtonElement) {
-			tile.setAttribute('aria-label', video.paused ? `Play ${tile.dataset.videoLabel}` : tile.dataset.videoLabel!);
-		}
+		tile.setAttribute('aria-label', video.paused ? `Play ${tile.dataset.videoLabel}` : tile.dataset.videoLabel!);
 	};
 
 	const sync = (video: HTMLVideoElement) => {
-		const state = states.get(video)!;
 		if (shouldPlay(video)) {
 			load(video);
-			if (video.paused) void video.play().catch(() => updateControl(video));
+			if (video.paused) video.play().catch(() => updateControl(video));
 		} else {
 			video.pause();
-			if (state.nearby && allowAutoplay() && !document.hidden && !pageHidden) load(video);
+			if (nearby.has(video) && autoplay() && !document.hidden) load(video);
 		}
 	};
+	const syncAll = () => videos.forEach(sync);
 
 	for (const video of videos) {
-		const tile = video.closest<HTMLElement>('.gallery-video-tile')!;
+		const tile = tileOf(video);
 		video.addEventListener('playing', () => {
-			// A pending play request may finish after scrolling away or hiding the tab.
+			// A pending play can resolve after the tile left view.
 			if (!shouldPlay(video)) video.pause();
 			else tile.dataset.hasPlayed = 'true';
 			updateControl(video);
@@ -64,52 +54,45 @@ for (const gallery of document.querySelectorAll<HTMLElement>('.projects-gallery'
 			delete tile.dataset.hasPlayed;
 			updateControl(video);
 		});
-		if (tile instanceof HTMLButtonElement) {
-			// Clicks can start a paused video, never pause one.
-			tile.addEventListener('click', () => {
-				if (!video.paused) return;
-				states.get(video)!.manual = 'play';
-				sync(video);
-			});
-		}
+		// Clicks start a paused video, never pause one.
+		tile.addEventListener('click', () => {
+			if (!video.paused) return;
+			clicked.add(video);
+			sync(video);
+		});
 	}
 
-	// Viewport-rooted playback observes both the page viewport and the gallery's
-	// scroll clipping. Never play an offscreen tile just because it is preloaded.
-	const playbackObserver = new IntersectionObserver((entries) => {
-		for (const entry of entries) {
-			const video = entry.target as HTMLVideoElement;
-			states.get(video)!.visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
-			sync(video);
-		}
-	}, { threshold: [0, 0.1] });
-	for (const video of videos) playbackObserver.observe(video);
-
-	let preloadObserver: IntersectionObserver;
-	const observeNearby = () => {
-		preloadObserver?.disconnect();
-		for (const state of states.values()) state.nearby = false;
-		// Desktop scrolls inside the fixed gallery; mobile scrolls the document.
-		preloadObserver = new IntersectionObserver((entries) => {
+	const watch = (set: Set<HTMLVideoElement>, test: (entry: IntersectionObserverEntry) => boolean, options: IntersectionObserverInit) => {
+		const observer = new IntersectionObserver((entries) => {
 			for (const entry of entries) {
 				const video = entry.target as HTMLVideoElement;
-				states.get(video)!.nearby = entry.isIntersecting;
+				if (test(entry)) set.add(video);
+				else set.delete(video);
 				sync(video);
 			}
-		}, { root: desktop.matches ? gallery : null, rootMargin: '300px 0px' });
-		for (const video of videos) preloadObserver.observe(video);
+		}, options);
+		for (const video of videos) observer.observe(video);
+		return observer;
 	};
-	observeNearby();
-	desktop.addEventListener('change', observeNearby);
 
-	const syncAll = () => videos.forEach(sync);
+	watch(visible, (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.1, { threshold: [0, 0.1] });
+
+	let preload: IntersectionObserver | undefined;
+	const watchNearby = () => {
+		preload?.disconnect();
+		nearby.clear();
+		// Desktop scrolls inside the gallery; mobile scrolls the document.
+		preload = watch(nearby, (entry) => entry.isIntersecting, { root: desktop.matches ? gallery : null, rootMargin: '300px 0px' });
+	};
+	watchNearby();
+	desktop.addEventListener('change', watchNearby);
+
 	const onPreferenceChange = () => {
-		for (const state of states.values()) if (state.manual === 'play') state.manual = null;
+		clicked.clear();
 		syncAll();
 	};
 	reducedMotion.addEventListener('change', onPreferenceChange);
 	connection?.addEventListener('change', onPreferenceChange);
 	document.addEventListener('visibilitychange', syncAll);
-	window.addEventListener('pagehide', () => { pageHidden = true; syncAll(); });
-	window.addEventListener('pageshow', () => { pageHidden = false; syncAll(); });
+	window.addEventListener('pageshow', syncAll);
 }

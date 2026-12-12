@@ -1,4 +1,5 @@
 ---
+import HoverPreviewLink from "./HoverPreviewLink.astro";
 import type { CuriusLink } from "../lib/curius";
 import { formatIndexDate } from "../lib/blog";
 
@@ -38,15 +39,15 @@ const groups = [
 										<time class="reading-date" datetime={date.toISOString()}>
 											{formatIndexDate(date)}
 										</time>
-										<a
+										<HoverPreviewLink
 											class:list={["reading-link", { "has-highlight": item.highlights.length > 0 }]}
 											href={item.link}
 											target="_blank"
-											rel="noopener noreferrer"
-											data-highlight={item.highlights.join("\n\n") || undefined}
+											previewText={item.highlights.join("\n\n") || undefined}
+											previewWrap
 										>
 											<span class="reading-title">{item.title}</span>
-										</a>
+										</HoverPreviewLink>
 									</li>
 								);
 							})}
@@ -59,48 +60,6 @@ const groups = [
 		}
 	</div>
 </section>
-
-<div class="reading-preview hover-preview-float" aria-hidden="true" hidden></div>
-
-<script>
-	const OFFSET = { x: 8, y: 24 };
-	const FOLLOW_STRENGTH = 0.02;
-	const preview = document.querySelector<HTMLElement>(".reading-preview");
-	// .blog-post is transformed and scrolls, which would trap a fixed child.
-	if (preview) document.body.append(preview);
-	const hoverable = window.matchMedia("(hover: hover) and (pointer: fine)");
-	let active: HTMLElement | null = null;
-
-	const place = (e: PointerEvent, link: HTMLElement) => {
-		if (!preview) return;
-		const rect = link.getBoundingClientRect();
-		const x = e.clientX + OFFSET.x + (e.clientX - rect.left - rect.width / 2) * FOLLOW_STRENGTH;
-		const y = e.clientY + OFFSET.y + (e.clientY - rect.top - rect.height / 2) * FOLLOW_STRENGTH;
-		const maxX = window.innerWidth - preview.offsetWidth - 8;
-		preview.style.transform = `translate(${Math.min(x, maxX)}px, ${y}px)`;
-	};
-
-	document.addEventListener("pointerover", (e) => {
-		if (!preview || !hoverable.matches) return;
-		const link = (e.target as Element).closest<HTMLElement>(".reading-link[data-highlight]");
-		if (!link || link === active) return;
-		active = link;
-		preview.textContent = link.dataset.highlight ?? "";
-		preview.hidden = false;
-		place(e, link);
-	});
-
-	document.addEventListener("pointermove", (e) => {
-		if (active) place(e, active);
-	});
-
-	document.addEventListener("pointerout", (e) => {
-		if (!active || !preview) return;
-		if (active.contains(e.relatedTarget as Node | null)) return;
-		active = null;
-		preview.hidden = true;
-	});
-</script>
 
 <style>
 	.reading-item {
@@ -161,26 +120,5 @@ const groups = [
 
 	.reading-link:is(:hover, :focus-visible) .reading-title {
 		background: linear-gradient(var(--highlight-bg) 0 0) center / 100% var(--highlight-h) no-repeat;
-	}
-
-	.reading-preview {
-		position: fixed;
-		top: 0;
-		left: 0;
-		max-width: 280px;
-		padding: 0 4px 3px;
-		background: var(--text);
-		color: var(--bg);
-		white-space: pre-wrap;
-		box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.12);
-		pointer-events: none;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 12;
-		overflow: hidden;
-	}
-
-	.reading-preview[hidden] {
-		display: none;
 	}
 </style>

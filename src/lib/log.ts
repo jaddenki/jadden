@@ -1,9 +1,4 @@
-// Day-by-day log from a public Are.na channel. No auth. Never throws: an empty
-// channel or a failed request becomes an empty list so the static build still
-// succeeds.
-
 export interface LogEntry {
-	id: string;
 	loggedAt: string;
 	text: string;
 	imageUrl?: string;
@@ -48,17 +43,20 @@ function firstNonEmpty(...values: Array<string | null | undefined>): string {
 	return "";
 }
 
-function textFromHtml(value: string): string {
-	return value
-		.replace(/<br\s*\/?>/gi, "\n")
-		.replace(/<\/p>/gi, "\n")
-		.replace(/<[^>]+>/g, "")
-		.replace(/&amp;/g, "&")
+const decode = (value: string) =>
+	value
 		.replace(/&lt;/g, "<")
 		.replace(/&gt;/g, ">")
 		.replace(/&quot;/g, '"')
 		.replace(/&#39;|&apos;/g, "'")
 		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&");
+
+function textFromHtml(value: string): string {
+	return value
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<\/p>/gi, "\n")
+		.replace(/<[^>]+>/g, "")
 		.replace(/\n{3,}/g, "\n\n")
 		.trim();
 }
@@ -86,12 +84,11 @@ function textFor(block: ArenaBlock): string {
 }
 
 function toLogEntry(block: ArenaBlock): LogEntry | null {
-	// connected_at is when the block was logged on the channel; created_at is
-	// the fallback for blocks that don't carry a connection time.
+	// connected_at is when the block joined the channel.
 	const loggedAt = firstNonEmpty(block.connected_at, block.created_at);
 	if (!loggedAt || Number.isNaN(Date.parse(loggedAt))) return null;
 
-	const text = textFor(block);
+	const text = decode(textFor(block));
 	const imageUrl = imageUrlFor(block);
 	if (!text && !imageUrl) return null;
 
@@ -103,7 +100,6 @@ function toLogEntry(block: ArenaBlock): LogEntry | null {
 				: undefined;
 
 	return {
-		id: String(block.id),
 		loggedAt,
 		text,
 		imageUrl: imageUrl || undefined,
@@ -124,9 +120,7 @@ async function fetchContentsPage(slug: string, page: number): Promise<ArenaBlock
 				return Array.isArray(data.contents) ? data.contents : [];
 			}
 			if (res.status !== 429 && res.status < 500) return null;
-		} catch {
-			// Network, timeout, or a bad payload. Try again, then give up.
-		}
+		} catch {}
 		await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
 	}
 	return null;

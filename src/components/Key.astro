@@ -1,0 +1,5 @@
+---
+// "mod+k" shows as (⌘K), or (Ctrl K) off Mac.
+const { k } = Astro.props as { k: string };
+---
+<kbd>({k.replace("mod+", "⌘").toUpperCase()})&nbsp;</kbd>

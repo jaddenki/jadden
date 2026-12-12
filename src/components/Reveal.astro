@@ -1,0 +1,57 @@
+---
+import Key from "./Key.astro";
+
+// A section hidden behind its label until shown. Without JS, it shows.
+interface Props {
+	name: string;
+	label: string;
+	shortcut: string;
+	open?: boolean;
+	class?: string;
+}
+
+const { name, label, shortcut, open = false, class: className } = Astro.props;
+---
+
+<section class:list={["reveal", className]} data-reveal={name} data-default-open={open ? "" : undefined} aria-label={label}>
+	<script is:inline>
+		// Shown sections stay open between pages. A reload starts fresh.
+		(function (section) {
+			document.documentElement.setAttribute("data-collapsible", "");
+			var key = "shown-" + section.dataset.reveal;
+			var saved = null;
+			try {
+				var nav = performance.getEntriesByType("navigation")[0];
+				if (nav && nav.type === "reload") sessionStorage.removeItem(key);
+				saved = sessionStorage.getItem(key);
+			} catch (e) {}
+			section.toggleAttribute("data-open", saved === null ? section.hasAttribute("data-default-open") : saved === "1");
+		})(document.currentScript.parentElement);
+	</script>
+	<button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts={shortcut}><Key k={shortcut} />{label}<span class="reveal-arrow"></span></button>
+	<div class="reveal-content"><slot /></div>
+</section>
+
+<script>
+	// Hovering a label opens or closes its section. Taps and keys toggle too.
+	const hover = matchMedia("(hover: hover)");
+
+	for (const section of document.querySelectorAll<HTMLElement>(".reveal")) {
+		const label = section.querySelector<HTMLButtonElement>(".reveal-label");
+		if (!label) continue;
+		label.setAttribute("aria-expanded", String(section.hasAttribute("data-open")));
+		const toggle = () => {
+			const open = section.toggleAttribute("data-open");
+			label.setAttribute("aria-expanded", String(open));
+			try {
+				sessionStorage.setItem(`shown-${section.dataset.reveal}`, open ? "1" : "0");
+			} catch {}
+		};
+		label.addEventListener("mouseenter", toggle);
+		// A mouse already toggled on hover; keyboard clicks have detail 0.
+		label.addEventListener("click", (event) => {
+			if (hover.matches && event.detail !== 0) return;
+			toggle();
+		});
+	}
+</script>

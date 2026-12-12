@@ -8,27 +8,10 @@ interface Props {
 
 const { entries, sourceUrl } = Astro.props;
 
-const TZ = "America/Indiana/Indianapolis";
-const stampFormat = new Intl.DateTimeFormat("en-US", {
-	timeZone: TZ,
-	year: "numeric",
-	month: "2-digit",
-	day: "2-digit",
-	hour: "2-digit",
-	minute: "2-digit",
-	hourCycle: "h23",
-});
-
-function formatStamp(iso: string): string {
-	const parts = stampFormat.formatToParts(new Date(iso));
-	const get = (type: Intl.DateTimeFormatPartTypes) =>
-		parts.find((part) => part.type === type)?.value ?? "";
-	return `${get("year")}${get("month")}${get("day")} ${get("hour")}:${get("minute")}`;
-}
-
+// 20261212, in Indiana time.
 const rows = entries.map((entry) => ({
 	...entry,
-	stamp: formatStamp(entry.loggedAt),
+	stamp: new Date(entry.loggedAt).toLocaleDateString("sv-SE", { timeZone: "America/Indiana/Indianapolis" }).replaceAll("-", ""),
 }));
 
 ---

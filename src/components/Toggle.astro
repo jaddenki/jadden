@@ -1,0 +1,12 @@
+---
+import Key from "./Key.astro";
+
+interface Props {
+	k: string;
+	class: string;
+	pressed?: boolean;
+}
+
+const { k, class: className, pressed } = Astro.props;
+---
+<button type="button" class:list={["theme-toggle", className]} aria-keyshortcuts={k.replace("mod+", "Meta+")} aria-pressed={pressed ? "false" : undefined}><Key k={k} /><slot /></button>

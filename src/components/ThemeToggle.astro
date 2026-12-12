@@ -1,36 +1,20 @@
 ---
+import Toggle from "./Toggle.astro";
 ---
-<button type="button" class="theme-toggle js-theme-toggle"><span class="theme-shortcut">(⌘K)</span>&nbsp;<span class="theme-label">Dark Mode</span></button>
+<Toggle k="mod+k" class="dark-toggle"><span class="theme-label">Dark Mode</span></Toggle>
 <script>
-	// Rendered in both the footer and the mobile menu, so handle every instance.
-	const buttons = document.querySelectorAll<HTMLButtonElement>('.js-theme-toggle');
 	const root = document.documentElement;
-	const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-
-	function updateLabels() {
-		const isDark = root.getAttribute('data-theme') === 'dark';
-		for (const btn of buttons) {
-			btn.querySelector('.theme-label')!.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+	const update = () => {
+		for (const label of document.querySelectorAll(".theme-label")) {
+			label.textContent = root.dataset.theme === "dark" ? "Light Mode" : "Dark Mode";
 		}
+	};
+	for (const button of document.querySelectorAll(".dark-toggle")) {
+		button.addEventListener("click", () => {
+			root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+			localStorage.setItem("theme", root.dataset.theme);
+			update();
+		});
 	}
-
-	function toggleTheme() {
-		const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-		root.setAttribute('data-theme', next);
-		localStorage.setItem('theme', next);
-		updateLabels();
-	}
-
-	for (const btn of buttons) {
-		if (!isMac) btn.querySelector('.theme-shortcut')!.textContent = '(Ctrl K)';
-		btn.addEventListener('click', toggleTheme);
-	}
-
-	document.addEventListener('keydown', (e) => {
-		if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
-		e.preventDefault();
-		toggleTheme();
-	});
-
-	updateLabels();
+	update();
 </script>

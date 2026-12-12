@@ -1,5 +1,4 @@
 export interface CuriusLink {
-	id: number;
 	link: string;
 	title: string;
 	toRead: boolean;
@@ -28,7 +27,9 @@ const MAX_PAGES = 20;
 
 async function fetchPage(input: ListInput): Promise<RawBookmark[]> {
 	const params = new URLSearchParams({ input: JSON.stringify(input) });
-	const res = await fetch(`${API}/bookmark.listByHandle?${params}`);
+	const res = await fetch(`${API}/bookmark.listByHandle?${params}`, {
+		signal: AbortSignal.timeout(12_000),
+	});
 	if (!res.ok) throw new Error(`Curius ${res.status}: ${await res.text()}`);
 	const json = (await res.json()) as { result?: { data?: { bookmarks?: RawBookmark[] } } };
 	return json.result?.data?.bookmarks ?? [];
@@ -46,7 +47,6 @@ async function fetchAll(userId: string, filter?: "toRead"): Promise<RawBookmark[
 
 function toLink(item: RawBookmark): CuriusLink {
 	return {
-		id: item.id,
 		link: item.link.url,
 		title: item.link.title,
 		toRead: item.isToRead === true,
@@ -67,16 +67,6 @@ export async function fetchCuriusLinks(userId: number): Promise<CuriusLink[]> {
 			.filter((item) => !seen.has(item.id) && seen.add(item.id))
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map(toLink);
-	} catch (error) {
-		console.error("[curius]", error);
-		return [];
-	}
-}
-
-export async function fetchRecentCurius(userId: number, count: number): Promise<CuriusLink[]> {
-	try {
-		const items = await fetchPage({ userId: String(userId), page: 0, limit: count });
-		return items.map(toLink);
 	} catch (error) {
 		console.error("[curius]", error);
 		return [];

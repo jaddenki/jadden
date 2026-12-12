@@ -1,11 +1,10 @@
 ---
 import { render } from "astro:content";
-import BaseHead from "./BaseHead.astro";
-import CornerNav from "./CornerNav.astro";
-import SiteFooter from "./SiteFooter.astro";
+import Page from "../layouts/Page.astro";
+import Toggle from "./Toggle.astro";
 import { SITE_TITLE } from "../consts";
 import { formatIndexDate, formatPostDate, getIndex, type BlogPost } from "../lib/blog";
-import "../styles/global.css";
+
 
 interface Props {
 	// /blog itself: on mobile it shows just the post list.
@@ -35,158 +34,112 @@ const sections = [
 ].filter((section) => section.entries.length > 0);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead
-			title={`${title} ${SITE_TITLE}`}
-			description={description ?? `${title}, by Jadden.`}
-		/>
-		<script is:inline>
-			try {
-				if (localStorage.getItem("reading")) document.documentElement.setAttribute("data-reading", "");
-			} catch (e) {}
-		</script>
-	</head>
-	<body class="blog-page">
-		<CornerNav current="blog" />
-		<main class:list={["homepage-container", "blog-layout", { "is-index": isIndex }]}>
-			<nav class="blog-index" aria-label="Posts">
-				{
-					sections.map((section) => (
-						<div class:list={["blog-index-section", { "is-undated": !section.dated }]}>
-							{section.label && (
-								<p class="blog-index-label">
-									{section.label}
-								</p>
-							)}
-							<ul class="blog-index-list">
-								{section.entries.map((entry) => (
-									<li class="blog-index-item" data-href={`/blog/${entry.id}`} data-current={entry.id === id ? "" : undefined}>
-										{section.dated && (
-											<span class="blog-index-date">
-												{entry.date && (
-													<time datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
-												)}
-											</span>
-										)}
-										<a
-											href={`/blog/${entry.id}`}
-											class:list={["blog-index-link", { "is-current": entry.id === id }]}
-											aria-current={entry.id === id ? "page" : undefined}
-										>
-											{entry.title}
-										</a>
-									</li>
-								))}
-							</ul>
-						</div>
-					))
-				}
-			</nav>
-			<article class="blog-post">
-				<a href="/blog" class="blog-back">← All posts</a>
-				<header class="blog-post-header">
-					<div>
-						<h1 class="blog-post-title">{title}</h1>
-						{(date || readMinutes) && (
-							<p class="blog-post-meta">
-								{date && <time datetime={date.toISOString()}>{formatPostDate(date)}</time>}
-								{readMinutes && <span>{readMinutes} min read</span>}
-							</p>
-						)}
-					</div>
-					{!isIndex && (
-						<button type="button" class="theme-toggle reading-toggle" id="reading-toggle" aria-pressed="false">
-							<span class="reading-shortcut">(R)</span>&nbsp;Reading Mode
-						</button>
+<Page
+	title={`${title} ${SITE_TITLE}`}
+	description={description ?? `${title}, by Jadden.`}
+	current="blog"
+	class:list={["blog-layout", { "is-index": isIndex }]}
+>
+	<script slot="head" is:inline>
+		try {
+			if (localStorage.getItem("reading")) document.documentElement.setAttribute("data-reading", "");
+		} catch (e) {}
+	</script>
+	<nav class="blog-index" aria-label="Posts">
+		{
+			sections.map((section) => (
+				<div class:list={["blog-index-section", { "is-undated": !section.dated }]}>
+					{section.label && (
+						<p class="blog-index-label">
+							{section.label}
+						</p>
 					)}
-				</header>
-				{
-					Content ? (
-						<div class="blog-post-body">
-							<Content />
-						</div>
-					) : (
-						<div class="blog-post-list">
-							<slot />
-						</div>
-					)
-				}
-			</article>
-		</main>
+					<ul class="blog-index-list">
+						{section.entries.map((entry) => (
+							<li class="blog-index-item">
+								{section.dated && (
+									<span class="blog-index-date">
+										{entry.date && (
+											<time datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
+										)}
+									</span>
+								)}
+								<a
+									href={`/blog/${entry.id}`}
+									class:list={["blog-index-link", { "is-current": entry.id === id }]}
+									aria-current={entry.id === id ? "page" : undefined}
+								>
+									{entry.title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+	</nav>
+	<article class="blog-post">
+		<a href="/blog" class="blog-back">← All posts</a>
+		<header class="blog-post-header">
+			<div>
+				<h1 class="blog-post-title">{title}</h1>
+				{(date || readMinutes) && (
+					<p class="blog-post-meta">
+						{date && <time datetime={date.toISOString()}>{formatPostDate(date)}</time>}
+						{readMinutes && <span>{readMinutes} min read</span>}
+					</p>
+				)}
+			</div>
+			{!isIndex && (
+				<Toggle k="r" class="reading-toggle" pressed>Reading Mode</Toggle>
+			)}
+		</header>
+		{
+			Content ? (
+				<div class="blog-post-body">
+					<Content />
+				</div>
+			) : (
+				<div class="blog-post-list">
+					<slot />
+				</div>
+			)
+		}
+	</article>
+	<script>
+		import { bindToggle, onKey } from "../lib/keys";
 
-		<SiteFooter />
-		<script>
-			const root = document.documentElement;
-			const button = document.getElementById("reading-toggle");
+		bindToggle("reading", localStorage, ".reading-toggle");
 
-			const setReading = (on: boolean) => {
-				root.toggleAttribute("data-reading", on);
-				button?.setAttribute("aria-pressed", String(on));
-				try {
-					if (on) localStorage.setItem("reading", "1");
-					else localStorage.removeItem("reading");
-				} catch {}
-			};
+		const post = document.querySelector<HTMLElement>(".blog-post")!;
+		const links = [...document.querySelectorAll<HTMLAnchorElement>(".blog-index-link")];
+		const scrolls = () => post.scrollHeight > post.clientHeight;
 
+		// Each post reopens where it was left. Mobile scrolls the window.
+		const scrollKey = `scroll:${location.pathname}`;
+		const scroller = () => (scrolls() ? post : document.scrollingElement!);
+		try {
+			scroller().scrollTo({ top: Number(localStorage.getItem(scrollKey)) });
+		} catch {}
+		addEventListener("pagehide", () => {
 			try {
-				if (localStorage.getItem("reading")) setReading(true);
+				localStorage.setItem(scrollKey, String(Math.round(scroller().scrollTop)));
 			} catch {}
+		});
 
-			button?.addEventListener("click", () => setReading(!root.hasAttribute("data-reading")));
-
-			const post = document.querySelector<HTMLElement>(".blog-post");
-			const items = [...document.querySelectorAll<HTMLElement>(".blog-index-item")];
-
-			// Remember where each post was left off. The post scrolls itself on
-			// desktop; on mobile the window does.
-			const scrollKey = `scroll:${location.pathname}`;
-			const scroller = () => (post && post.scrollHeight > post.clientHeight ? post : document.scrollingElement);
-			try {
-				const saved = Number(localStorage.getItem(scrollKey));
-				if (saved > 0) scroller()?.scrollTo({ top: saved });
-			} catch {}
-			let saveQueued = false;
-			const saveScroll = () => {
-				if (saveQueued) return;
-				saveQueued = true;
-				requestAnimationFrame(() => {
-					saveQueued = false;
-					try {
-						localStorage.setItem(scrollKey, String(Math.round(scroller()?.scrollTop ?? 0)));
-					} catch {}
-				});
-			};
-			post?.addEventListener("scroll", saveScroll, { passive: true });
-			window.addEventListener("scroll", saveScroll, { passive: true });
-
-			document.addEventListener("keydown", (e) => {
-				const target = e.target as HTMLElement | null;
-				if (target?.isContentEditable || target?.closest("input, textarea, select")) return;
-				const arrow = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
-
-				// ⌘↑/↓ cycles posts, wrapping at either end of the list.
-				if (arrow && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
-					e.preventDefault();
-					const current = items.findIndex((item) => item.hasAttribute("data-current"));
-					const from = current < 0 ? (arrow > 0 ? -1 : items.length) : current;
-					const next = items[(from + arrow + items.length) % items.length];
-					if (next?.dataset.href) window.location.href = next.dataset.href;
-					return;
-				}
-
-				if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-				// The post is its own scroll container on desktop, so arrows need routing to it.
-				if (arrow && post && post.scrollHeight > post.clientHeight) {
-					e.preventDefault();
-					post.scrollBy({ top: arrow * 100, behavior: "auto" });
-					return;
-				}
-
-				if (e.key.toLowerCase() === "r" && !e.repeat) setReading(!root.hasAttribute("data-reading"));
-			});
-		</script>
-	</body>
-</html>
+		onKey((key, e) => {
+			const arrow = key.endsWith("arrowup") ? -1 : key.endsWith("arrowdown") ? 1 : 0;
+			if (!arrow) return;
+			// ⌘↑/↓ cycles posts, wrapping at either end.
+			if (key.startsWith("mod+")) {
+				e.preventDefault();
+				const current = links.findIndex((link) => link.hasAttribute("aria-current"));
+				const from = current < 0 ? (arrow > 0 ? -1 : links.length) : current;
+				location.href = links[(from + arrow + links.length) % links.length].href;
+			} else if (scrolls()) {
+				e.preventDefault();
+				post.scrollBy({ top: arrow * 100 });
+			}
+		});
+	</script>
+</Page>

@@ -1,30 +1,8 @@
-<div class="top-edge-blur" aria-hidden="true">
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-</div>
-<div class="gallery-edge-blur" aria-hidden="true">
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-	<div class="gallery-blur-layer"></div>
-</div>
+<div class="top-edge-blur" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <div class="gallery-blur-layer" style={`--i: ${i}; backdrop-filter: blur(${0.25 * 2 ** i}px)`} />)}</div>
+<div class="gallery-edge-blur" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <div class="gallery-blur-layer" style={`--i: ${i}; backdrop-filter: blur(${0.25 * 2 ** i}px)`} />)}</div>
 
 <script>
-	// The top blur matches the bottom one, but grows with scrolling so
-	// nothing shows while the text still sits near the top. It starts
-	// halfway into column 6, clear of the first line of text. If a column
-	// starts at column 6, or a blog post starts anywhere, the blur starts
-	// in the gutter before it.
+	// Grows with scroll; starts mid column 6, or before a column there.
 	const MAX = 80;
 	const blur = document.querySelector<HTMLElement>(".top-edge-blur");
 	const main = document.querySelector<HTMLElement>("main");
@@ -61,7 +39,6 @@
 	};
 
 	for (const scroller of scrollers) scroller.addEventListener("scroll", update, { passive: true });
-	// Reading mode and the grid change the post's width, not the window's.
 	const observer = new ResizeObserver(place);
 	if (main) observer.observe(main);
 	if (post) observer.observe(post);

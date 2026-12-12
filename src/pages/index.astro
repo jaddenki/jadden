@@ -1,440 +1,148 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
-import CornerNav from "../components/CornerNav.astro";
 import Crossword from "../components/Crossword.astro";
 import HoverPreviewLink from "../components/HoverPreviewLink.astro";
 import ImageGrid from "../components/ImageGrid.astro";
 import InlineAvatar from "../components/InlineAvatar.astro";
-import SiteFooter from "../components/SiteFooter.astro";
+import infisicalAvatar from "../assets/avatars/infisical.png";
+import jammsAvatar from "../assets/avatars/jamms.png";
+import lowercaseAvatar from "../assets/avatars/lowercase.png";
+import Reveal from "../components/Reveal.astro";
+import Page from "../layouts/Page.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+import { formatIndexDate } from "../lib/blog";
 import projectMedia from "../data/projects.json";
-import "../styles/global.css";
+import projectList from "../data/work";
 
 const projects = projectMedia.map((project) => ({
     ...project,
     src: project.src.replace("/front/", "/front/optimized/"),
     poster: project.src.replace("/front/", "/front/optimized/").replace(/\.webm$/, ".webp"),
 }));
-
-const projectList = [
-    {
-        name: "Infisical Ad Campaign",
-        studio: "infisical",
-        date: "2026-10",
-        previewSrcs: [
-            "/img/previews/infisical-ad-1.webp",
-            "/img/previews/infisical-ad-2.webp",
-            "/img/previews/infisical-ad-3.webp",
-        ],
-        previewAlt: "Infisical billboards and subway ad",
-        previewScale: 2,
-        tag: "Print",
-    },
-    {
-        name: "403",
-        studio: "infisical",
-        date: "2026-09",
-        href: "https://infisical.com/403",
-        previewText: "btw api key is dGhpcyBpcyBub3cgYSBwdWJsaWMga2V5",
-        tag: "Game",
-    },
-    {
-        name: "Next Chapter",
-        studio: "lowercase",
-        date: "2026-04",
-        href: "https://nextchapter-site.vercel.app/",
-        previewText: "w/ lowercase.club ↗",
-        tag: "Design Direction",
-    },
-    {
-        name: "Reactor",
-        studio: "lowercase",
-        date: "2026-02",
-        href: "https://reactor-site.vercel.app/manifesto",
-        previewText: "w/ lowercase.club ↗",
-        tag: "Motion",
-    },
-    {
-        name: "sketchi",
-        studio: "jamms",
-        date: "2026-09",
-        href: "https://sketchi.ing",
-        previewSrc: "/img/previews/sketchi.webp",
-        previewWidth: 228,
-        previewAlt: "Sketchi Game",
-        previewText: "Impostor Web Game ↗",
-        tag: "Game",
-    },
-    {
-        name: "Riyo Productions",
-        date: "2026-08",
-        href: "https://riyoproductions.com",
-        previewText: "riyoproductions.com ↗",
-        tag: "Design & Dev",
-    },
-    {
-        name: "jam.ms",
-        studio: "jamms",
-        date: "2026-06",
-        href: "https://jam.ms",
-        previewSrc: "/img/previews/jamms.webp",
-        previewAlt: "jam.ms preview",
-        tag: "Design & Dev",
-    },
-    {
-        name: "kiwi's shop",
-        studio: "jamms",
-        date: "2026-03",
-        href: "https://shop.kiwis.page",
-        previewText: "shop.kiwis.page ↗",
-        tag: "Design & Dev",
-    },
-    {
-        name: "Avec",
-        date: "2026-08",
-        href: "https://avec.ai",
-        gridIndex: 0,
-        previewText: "avec.ai ↗",
-        tag: "Video",
-    },
-    {
-        name: "Beside",
-        date: "2026-07",
-        href: "https://beside.com",
-        gridIndex: 3,
-        previewText: "beside.com ↗",
-        tag: "Video",
-    },
-    {
-        name: "Agent Proxy",
-        studio: "infisical",
-        date: "2026-07",
-        href: "https://x.com/infisical/status/2082864780402950210?s=20",
-        gridIndex: 2,
-        previewText: "Launch Video ↗",
-        tag: "Video",
-    },
-    {
-        name: "Circleback",
-        date: "2026-05",
-        href: "https://x.com/circlebackai/status/2060045095500750876?s=20",
-        previewText: "Launch Video ↗",
-        tag: "Video",
-    },
-    {
-        name: "Infisical",
-        studio: "infisical",
-        date: "2026-04",
-        href: "https://infisical.com/careers",
-        gridIndex: 9,
-        previewSrc: "/img/previews/infisical.webp",
-        previewAlt: "Infisical homepage",
-        tag: "Design & Dev",
-    },
-    {
-        name: "Capy",
-        studio: "lowercase",
-        date: "2026-03",
-        href: "https://x.com/capydotai/status/2031430074940195126",
-        gridIndex: 6,
-        previewText: "Launch Video ↗",
-        tag: "Video",
-    },
-    {
-        name: "PixelHackers",
-        date: "2026-03",
-        href: "https://x.com/igarakii/status/2029082607711863007?s=20",
-        previewText: "Still working on it...↗",
-        tag: "Typeface",
-    },
-    {
-        name: "etea.cafe",
-        studio: "jamms",
-        date: "2026-01",
-        href: "https://etea.cafe",
-        previewText: "Daily Web Game ↗",
-        tag: "Game",
-    },
-    {
-        name: "Respell AI",
-        date: "2026-02",
-        href: "https://respell.ai",
-        gridIndex: 10,
-        previewText: "Site ↗",
-        tag: "Video",
-    },
-    {
-        name: "Spread the Love",
-        studio: "jamms",
-        date: "2025-09",
-        href: "https://store.steampowered.com/app/3852520/Spread_The_Love/",
-        gridIndex: 11,
-        previewText: "Steam ↗",
-        tag: "Game",
-    },
-    {
-        name: "ETea",
-        date: "2024-12",
-        previewSrc: "/img/previews/etea-exhibition.webp",
-        previewAlt: "People playing ETea in a gallery, sketches on the wall",
-        previewWidth: 160,
-        previewHeight: 120,
-        previewScale: 2,
-        tag: "Exhibition",
-    },
-].sort((a, b) => b.date.localeCompare(a.date));
-
-const formatDate = (date: string) => {
-    const [year, month] = date.split("-");
-    return `${month ?? "0N"} ${year}`;
-};
-
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-    </head>
-    <body>
-        <script is:inline>
-            // Shown sections stay open while moving between pages. A reload starts fresh.
-            (function () {
-                var root = document.documentElement;
-                root.setAttribute("data-collapsible", "");
-                try {
-                    var nav = performance.getEntriesByType("navigation")[0];
-                    if (nav && nav.type === "reload") {
-                        ["info", "contact", "work", "play"].forEach(function (name) {
-                            sessionStorage.removeItem("shown-" + name);
-                        });
-                    }
-                    if (sessionStorage.getItem("shown-info") === "1") root.setAttribute("data-shown-info", "");
-                    if (sessionStorage.getItem("shown-contact") === "1") root.setAttribute("data-shown-contact", "");
-                    if (sessionStorage.getItem("shown-work") === "1") root.setAttribute("data-shown-work", "");
-                    // Play starts open until closed.
-                    if (sessionStorage.getItem("shown-play") !== "0") root.setAttribute("data-shown-play", "");
-                } catch (e) {}
-            })();
-        </script>
-        <CornerNav current="home" />
-        <button type="button" class="theme-toggle scroll-toggle" aria-pressed="false" aria-keyshortcuts="S">
-            <span class="nav-shortcut">(S)</span>&nbsp;Scroll
-        </button>
-        <main class="homepage-container home">
-            <div class="content">
-                <h1 class="hero-intro">
-                    Jadden Picardal <span class="email">(she/her)</span> is a designer and engineer.
-                </h1>
-                <p>
-                    She loves <HoverPreviewLink
-                        class="plain-preview"
-                        previewText="she is studying Computer Engineering at Purdue"
-                    >computers</HoverPreviewLink> and <HoverPreviewLink
-                        href="https://x.com/igarakii/status/2034432270375801233"
-                        target="_blank"
-                        previewText="my showreel"
-                    >videos</HoverPreviewLink>.<br />
-                    Somehow, a love for <span class="word-mark">design</span> is a consequence of this.
-                </p>
-                <div class="reveal" data-reveal="info">
-                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="I"><span class="nav-shortcut reveal-shortcut">(I)&nbsp;</span>Info<span class="reveal-arrow"></span></button>
-                <p class="home-now reveal-content">
-                    Currently, founding <span class="word-mark">design engineer</span> at <span class="nowrap"><InlineAvatar
-                        src="https://avatars.githubusercontent.com/u/107880645?v=4"
-                        alt=""
-                        width={20}
-                        height={20}
-                        class="inline-avatar inline-avatar-ring"
-                    /><HoverPreviewLink
-                        href="https://infisical.com"
-                        target="_blank"
-                        previewSrc="/img/previews/infisical.webp"
-                        previewAlt="Infisical homepage"
-                    >Infisical</HoverPreviewLink>.</span><br />
-                    Making videos and video games with <span class="nowrap"><InlineAvatar
-                        src="https://avatars.githubusercontent.com/fruitjamms"
-                        alt=""
-                        width={20}
-                        height={20}
-                        class="inline-avatar"
-                    /><HoverPreviewLink
-                        href="https://jam.ms"
-                        target="_blank"
-                        previewSrc="/img/previews/jamms.webp"
-                        previewAlt="jam.ms preview"
-                    >jamms</HoverPreviewLink>.</span><br />
-                    Previously, motion and web at <span class="nowrap"><InlineAvatar
-                        src="https://avatars.githubusercontent.com/u/142772763?v=4"
-                        alt=""
-                        width={20}
-                        height={20}
-                        class="inline-avatar"
-                    /><HoverPreviewLink
-                        href="https://lowercase.club"
-                        target="_blank"
-                        previewSrc="/img/previews/lowercase-og.webp"
-                        previewAlt="lowercase, an engineering-first design studio"
-                        previewWidth={228}
-                    >lowercase</HoverPreviewLink>.</span>
-                </p>
-                </div>
-                <div class="reveal" data-reveal="contact">
-                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="C"><span class="nav-shortcut reveal-shortcut">(C)&nbsp;</span>Contact<span class="reveal-arrow"></span></button>
-                <p class="reveal-content">
-                    Inquiries: jadden [at] jam [dot] ms<br />
-                    <HoverPreviewLink
-                        href="https://github.com/jaddenki"
-                        target="_blank"
-                        previewText="@jaddenki ↗">GitHub</HoverPreviewLink
-                    >, <HoverPreviewLink
-                        href="https://www.linkedin.com/in/jadden-picardal"
-                        target="_blank"
-                        previewText="jadden-picardal ↗"
-                        >LinkedIn</HoverPreviewLink
-                    >, <HoverPreviewLink
-                        href="https://www.are.na/jadden-picardal/jadden-picardal-s0qvounprtc"
-                        target="_blank"
-                        previewText="Jadden Picardal ↗">Are.na</HoverPreviewLink
-                    >, <HoverPreviewLink
-                        href="https://x.com/igarakii"
-                        target="_blank"
-                        previewText="@igarakii ↗">Twitter</HoverPreviewLink
-                    >
-                </p>
-                </div>
+<Page title={SITE_TITLE} description={SITE_DESCRIPTION} current="home" class="home" scroll>
+    <div class="content">
+        <h1 class="hero-intro">Jadden is a designer and engineer.</h1>
+        <p>
+            She loves <HoverPreviewLink
+                class="plain-preview"
+                previewText="she is studying Computer Engineering at Purdue"
+            >computers</HoverPreviewLink> and <HoverPreviewLink
+                href="https://x.com/igarakii/status/2034432270375801233"
+                target="_blank"
+                previewText="my showreel"
+            >videos</HoverPreviewLink>.<br />
+            Somehow, a love for <span class="word-mark">design</span> is a consequence of this.
+        </p>
+        <Reveal name="info" label="Info" shortcut="I">
+            <p>
+                <span class="line">Currently, founding <span class="word-mark">design engineer</span> at <span class="nowrap"><InlineAvatar src={infisicalAvatar} ring /><HoverPreviewLink
+                    href="https://infisical.com"
+                    target="_blank"
+                    previewSrc="/img/previews/infisical.webp"
+                    previewAlt="Infisical homepage"
+                >Infisical</HoverPreviewLink>.</span></span>
+                <span class="line">Making videos and video games with <span class="nowrap"><InlineAvatar src={jammsAvatar} /><HoverPreviewLink
+                    href="https://jam.ms"
+                    target="_blank"
+                    previewSrc="/img/previews/jamms.webp"
+                    previewAlt="jam.ms preview"
+                >jamms</HoverPreviewLink>.</span></span>
+                <span class="line">Previously, motion and web at <span class="nowrap"><InlineAvatar src={lowercaseAvatar} /><HoverPreviewLink
+                    href="https://lowercase.club"
+                    target="_blank"
+                    previewSrc="/img/previews/lowercase-og.webp"
+                    previewAlt="lowercase, an engineering-first design studio"
+                    previewWidth={228}
+                >lowercase</HoverPreviewLink>.</span></span>
+            </p>
+        </Reveal>
+        <Reveal name="contact" label="Contact" shortcut="C">
+            <p>
+                <span class="line">Inquiries: jadden [at] jam [dot] ms</span>
+                <span class="line"><HoverPreviewLink
+                    href="https://github.com/jaddenki"
+                    target="_blank"
+                    previewText="@jaddenki ↗">GitHub</HoverPreviewLink
+                >, <HoverPreviewLink
+                    href="https://www.linkedin.com/in/jadden-picardal"
+                    target="_blank"
+                    previewText="jadden-picardal ↗"
+                    >LinkedIn</HoverPreviewLink
+                >, <HoverPreviewLink
+                    href="https://www.are.na/jadden-picardal/jadden-picardal-s0qvounprtc"
+                    target="_blank"
+                    previewText="Jadden Picardal ↗">Are.na</HoverPreviewLink
+                >, <HoverPreviewLink
+                    href="https://x.com/igarakii"
+                    target="_blank"
+                    previewText="@igarakii ↗">Twitter</HoverPreviewLink
+                ></span>
+            </p>
+        </Reveal>
 
-                <section class="work reveal" data-reveal="work" aria-label="Work">
-                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="W"><span class="nav-shortcut reveal-shortcut">(W)&nbsp;</span>Work<span class="reveal-arrow"></span></button>
-                    <div class="reveal-content">
-                    <ul class="layers">
-                        {projectList.map((project) => {
-                            const images = project.previewSrcs ?? (project.previewSrc ? [project.previewSrc] : undefined);
-                            return (
-                                <li
-                                    class="layer"
-                                    data-grid-index={project.gridIndex}
-                                    data-warm={images?.join(",")}
-                                >
-                                    <span class="layer-date">{formatDate(project.date)}</span>
-                                    {project.gridIndex !== undefined ? (
-                                        project.href ? (
-                                            <a href={project.href} target="_blank" rel="noopener noreferrer">{project.name}</a>
-                                        ) : (
-                                            <a>{project.name}</a>
-                                        )
-                                    ) : (
-                                        <HoverPreviewLink
-                                            href={project.href}
-                                            target={project.href ? "_blank" : undefined}
-                                            previewSrc={images?.length === 1 ? images[0] : undefined}
-                                            previewSrcs={images && images.length > 1 ? images : undefined}
-                                            previewAlt={project.previewAlt}
-                                            previewWidth={project.previewWidth}
-                                            previewHeight={project.previewHeight}
-                                            previewScale={project.previewScale}
-                                            previewText={images ? undefined : project.previewText}
-                                        >{project.name}</HoverPreviewLink>
-                                    )}
-                                    <span class="layer-tag">{project.tag}</span>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    </div>
-                </section>
+        <Reveal name="work" label="Work" shortcut="W" class="work">
+            <ul class="layers">
+                {projectList.map((project) => {
+                    const hasTile = project.gridIndex !== undefined;
+                    return (
+                        <li class="layer" data-grid-index={project.gridIndex}>
+                            <span class="layer-date">{formatIndexDate(new Date(project.date))}</span>
+                            <HoverPreviewLink
+                                href={project.href}
+                                target={project.href ? "_blank" : undefined}
+                                previewSrc={hasTile ? undefined : project.previewSrc}
+                                previewText={hasTile ? undefined : project.previewText}
+                                previewAlt={project.previewAlt}
+                                previewWidth={project.previewWidth}
+                                previewHeight={project.previewHeight}
+                                previewScale={project.previewScale}
+                            >{project.name}</HoverPreviewLink>
+                            <span class="layer-tag">{project.tag}</span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </Reveal>
 
-                <section class="reveal" data-reveal="play" aria-label="Crossword">
-                    <button type="button" class="reveal-label" aria-expanded="false" aria-keyshortcuts="P"><span class="nav-shortcut reveal-shortcut">(P)&nbsp;</span>Play<span class="reveal-arrow"></span></button>
-                    <div class="reveal-content">
-                        <Crossword />
-                    </div>
-                </section>
-            </div>
-            <ImageGrid items={projects} />
-        </main>
+        <Reveal name="play" label="Play" shortcut="P" open>
+            <Crossword />
+        </Reveal>
+    </div>
+    <ImageGrid items={projects} />
 
-        <SiteFooter />
-        <script>
-            // Wheel anywhere scrolls the gallery, unless the bio column can scroll.
-            document.addEventListener(
-                "wheel",
-                (event) => {
-                    const gallery = document.querySelector<HTMLElement>(".projects-gallery");
-                    if (!gallery) return;
-                    const column = event.target instanceof Element ? event.target.closest<HTMLElement>(".content") : null;
-                    if (column && column.scrollHeight > column.clientHeight) return;
-                    if (event.target instanceof Node && gallery.contains(event.target)) return;
-                    gallery.scrollBy({ top: event.deltaY, behavior: "auto" });
-                },
-                { passive: true },
-            );
-
-            // Hovering a label opens or closes its section. Taps and keys toggle too.
-            const toggles: Record<string, () => void> = {};
-            for (const label of document.querySelectorAll<HTMLButtonElement>(".reveal-label")) {
-                const section = label.closest<HTMLElement>(".reveal");
-                const name = section?.dataset.reveal;
-                if (!section || !name) continue;
-                const shown = () => document.documentElement.hasAttribute(`data-shown-${name}`);
-                label.setAttribute("aria-expanded", String(shown()));
-                const toggle = () => {
-                    const open = !shown();
-                    document.documentElement.toggleAttribute(`data-shown-${name}`, open);
-                    label.setAttribute("aria-expanded", String(open));
-                    try {
-                        sessionStorage.setItem(`shown-${name}`, open ? "1" : "0");
-                    } catch {}
-                };
-                toggles[label.getAttribute("aria-keyshortcuts")?.toLowerCase() ?? ""] = toggle;
-                const hover = matchMedia("(hover: hover)");
-                label.addEventListener("mouseenter", toggle);
-                // A mouse already toggled on hover; keyboard clicks have detail 0.
-                label.addEventListener("click", (event) => {
-                    if (hover.matches && event.detail !== 0) return;
-                    toggle();
-                });
-            }
-
-            document.addEventListener("keydown", (event) => {
-                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.repeat) return;
-                const target = event.target as HTMLElement | null;
-                if (target?.isContentEditable || target?.closest("input, textarea, select")) return;
-                toggles[event.key.toLowerCase()]?.();
+    <script>
+        // Hovering a work row scrolls its video into view and lights it up.
+        const grid = document.querySelector<HTMLElement>(".gallery-grid");
+        const tiles = document.querySelectorAll<HTMLElement>(".gallery-grid > *");
+        for (const row of document.querySelectorAll<HTMLElement>(".layer[data-grid-index]")) {
+            const tile = tiles[Number(row.dataset.gridIndex)];
+            if (!tile) continue;
+            row.addEventListener("mouseenter", () => {
+                grid?.classList.add("grid-dimmed");
+                tile.classList.add("grid-highlight");
+                tile.scrollIntoView({ block: "center" });
             });
+            row.addEventListener("mouseleave", () => {
+                grid?.classList.remove("grid-dimmed");
+                tile.classList.remove("grid-highlight");
+            });
+        }
 
-            // Hovering a work row scrolls its video into view and lights it up.
-            const grid = document.querySelector<HTMLElement>(".gallery-grid");
-            const tiles = document.querySelectorAll<HTMLElement>(".gallery-grid > *");
-            for (const row of document.querySelectorAll<HTMLElement>(".layer[data-grid-index]")) {
-                const tile = tiles[Number(row.dataset.gridIndex)];
-                if (!tile) continue;
-                row.addEventListener("mouseenter", () => {
-                    grid?.classList.add("grid-dimmed");
-                    tile.classList.add("grid-highlight");
-                    tile.scrollIntoView({ behavior: "smooth", block: "center" });
-                });
-                row.addEventListener("mouseleave", () => {
-                    grid?.classList.remove("grid-dimmed");
-                    tile.classList.remove("grid-highlight");
-                });
-            }
-
-            // Warm the image previews so they show the instant a row is hovered.
-            const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-            if (window.matchMedia("(hover: hover)").matches && !saveData) {
-                const warm = () => {
-                    for (const row of document.querySelectorAll<HTMLElement>("[data-warm]")) {
-                        for (const url of (row.dataset.warm ?? "").split(",").filter(Boolean)) {
-                            const hint = document.createElement("link");
-                            hint.rel = "prefetch";
-                            hint.href = url;
-                            document.head.append(hint);
-                        }
+        // Warm the image previews so they show the instant a row is hovered.
+        const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+        if (window.matchMedia("(hover: hover)").matches && !saveData) {
+            const warm = () => {
+                for (const link of document.querySelectorAll<HTMLElement>("[data-preview-images]")) {
+                    for (const url of link.dataset.previewImages!.split(",")) {
+                        const hint = document.createElement("link");
+                        hint.rel = "prefetch";
+                        hint.href = url;
+                        document.head.append(hint);
                     }
-                };
-                window.addEventListener("load", () => setTimeout(warm, 1000), { once: true });
-            }
-        </script>
-    </body>
-</html>
+                }
+            };
+            window.addEventListener("load", () => setTimeout(warm, 1000), { once: true });
+        }
+    </script>
+</Page>

@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import astroGrabUrl from '../lib/astroGrab.ts?url';
 
 interface Props {
 	title: string;
@@ -24,32 +23,17 @@ const { title, description } = Astro.props;
 	if (localStorage.getItem('accent')) {
 		document.documentElement.setAttribute('data-accent', '');
 	}
-	window.toggleAccent = function() {
-		var on = document.documentElement.toggleAttribute('data-accent');
-		if (on) localStorage.setItem('accent', '1');
-		else localStorage.removeItem('accent');
-	};
-	document.addEventListener('keydown', function(e) {
-		if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'j') return;
-		e.preventDefault();
-		window.toggleAccent();
-	});
 })();
 </script>
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="preload" href="/fonts/PolySans-Slim.woff2" as="font" type="font/woff2" crossorigin />
 <meta name="generator" content={Astro.generator} />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
-<!-- Preconnect/prefetch for domains we load resources from -->
-<link rel="preconnect" href="https://d2w9rnfcy7mm78.cloudfront.net" crossorigin />
-<link rel="preconnect" href="https://github.com" crossorigin />
-<link rel="dns-prefetch" href="https://www.google.com" />
 <link rel="dns-prefetch" href="https://umami.purduehackers.com" />
 
 <!-- Canonical URL -->
@@ -83,4 +67,3 @@ const { title, description } = Astro.props;
 <script>
 	import '../lib/hoverSound';
 </script>
-{import.meta.env.DEV && <script is:inline type="module" src={astroGrabUrl}></script>}

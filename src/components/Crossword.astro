@@ -299,8 +299,6 @@ for (let r = 0; r < rows.length; r++) {
             const cell = (event.target as Element).closest<HTMLElement>(".cw-cell");
             if (!cell) return;
             event.preventDefault();
-            // Keeps the draggable text blocks from moving the grid.
-            event.stopPropagation();
             const i = Number(cell.dataset.i);
             if (i === pos && document.activeElement === input) select(i, dir === "across" ? "down" : "across");
             else select(i);

@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
 import sharp from 'sharp';
 
-// Originals stay intact. Requires ffmpeg with libvpx-vp9; Sharp encodes posters.
-// Run after changing src/data/projects.json or replacing an original video.
+// Requires ffmpeg with libvpx-vp9. Rerun when projects.json changes.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const projects = JSON.parse(readFileSync(join(root, 'src/data/projects.json'), 'utf8'));
 const output = join(root, 'public/img/front/optimized');
@@ -24,12 +23,12 @@ for (const project of projects) {
   const input = join(root, 'public', project.src);
   const video = join(output, basename(project.src));
   const poster = video.replace(/\.webm$/, '.webp');
-  // 2x the desktop gallery width. Never upscale; preserve source cadence/duration.
+  // 2x the desktop gallery width, never upscaled.
   const scale = "scale=w='min(800,iw)':h=-2:flags=lanczos";
   run(['-i', input, '-map', '0:v:0', '-an', '-vf', scale,
-    '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-deadline', 'good',
+    '-c:v', 'libvpx-vp9', '-crf', String(project.crf ?? 34), '-b:v', '0', '-deadline', 'good',
     '-cpu-used', '3', '-row-mt', '1', '-threads', '4', '-pix_fmt', 'yuv420p', video]);
-  // Tiny sources can already beat a re-encode. Remux those without audio instead.
+  // Remux tiny sources that beat the re-encode.
   if (statSync(video).size > statSync(input).size) {
     run(['-i', input, '-map', '0:v:0', '-an', '-c:v', 'copy', video]);
   }
