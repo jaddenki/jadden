@@ -2,42 +2,46 @@
 import data from "../data/uses.json";
 
 type Item = { label: string; href?: string; parts?: { text: string; href?: string }[] };
-const uses = data as { sections: { title: string; groups: { category?: string; items: Item[] }[] }[] };
+type Group = { category: string; items: Item[] };
+const uses = data as { sections: { title: string; inline?: boolean; groups: Group[] }[] };
 ---
 
-<section class="uses-section" aria-label="What I use">
-	<div class="uses-sections">
-		{uses.sections.map((section) => (
-			<div>
-				{section.title && <p class="uses-section-title">{section.title}</p>}
-				<div class="uses-groups">
-					{section.groups.map((group) => (
-						<div>
-							{group.category && <p class="uses-category">{group.category}</p>}
-							<ul class="uses-list">
+<div class="blog-post-body">
+	{uses.sections.map((section) => (
+		<>
+			<h2>{section.title}</h2>
+			<ul>
+				{section.groups.map((group) =>
+					section.inline ? (
+						<li>
+							{group.category} –{" "}
+							{group.items.map((item, i) => (
+								<>
+									{i > 0 && ", "}
+									{item.href ? <a href={item.href} target="_blank">{item.label}</a> : item.label}
+								</>
+							))}
+						</li>
+					) : (
+						<li>
+							{group.category}
+							<ul>
 								{group.items.map((item) => (
-									<li class="uses-item">
-										{item.href && !item.parts ? <a class="uses-link" href={item.href} target="_blank">{item.label}</a> : <span>{item.label}</span>}
-										{item.parts?.length && (
+									<li>
+										{item.label} –{" "}
+										{item.parts?.map((part, i) => (
 											<>
-												<span class="uses-sep" aria-hidden="true">–</span>
-												<span>
-													{item.parts.map((part, i) => (
-														<>
-															{i > 0 && " + "}
-															{part.href ? <a class="uses-link" href={part.href} target="_blank">{part.text}</a> : part.text}
-														</>
-													))}
-												</span>
+												{i > 0 && " + "}
+												{part.href ? <a href={part.href} target="_blank">{part.text}</a> : part.text}
 											</>
-										)}
+										))}
 									</li>
 								))}
 							</ul>
-						</div>
-					))}
-				</div>
-			</div>
-		))}
-	</div>
-</section>
+						</li>
+					)
+				)}
+			</ul>
+		</>
+	))}
+</div>
