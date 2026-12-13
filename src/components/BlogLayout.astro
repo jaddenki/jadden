@@ -48,7 +48,7 @@ const sections = [
 	<nav class="blog-index" aria-label="Posts">
 		{
 			sections.map((section) => (
-				<div class:list={["blog-index-section", { "is-undated": !section.dated }]}>
+				<div class="blog-index-section">
 					{section.label && (
 						<p class="blog-index-label">
 							{section.label}
@@ -57,13 +57,6 @@ const sections = [
 					<ul class="blog-index-list">
 						{section.entries.map((entry) => (
 							<li class="blog-index-item">
-								{section.dated && (
-									<span class="blog-index-date">
-										{entry.date && (
-											<time datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
-										)}
-									</span>
-								)}
 								<a
 									href={`/blog/${entry.id}`}
 									class:list={["blog-index-link", { "is-current": entry.id === id }]}
@@ -71,6 +64,9 @@ const sections = [
 								>
 									{entry.title}
 								</a>
+								{section.dated && entry.date && (
+									<time class="blog-index-date" datetime={entry.date.toISOString()}>{formatIndexDate(entry.date)}</time>
+								)}
 							</li>
 						))}
 					</ul>
