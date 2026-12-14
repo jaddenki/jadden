@@ -87,7 +87,7 @@
     -moz-osx-font-smoothing: grayscale;
     /* Only the style, so nowrap still reaches inline children. */
     text-wrap-style: pretty;
-    overscroll-behavior: none;
+    overscroll-behavior-y: none;
 }
 
 /* Literal colors: browsers drop var() in ::selection color. */
@@ -1033,8 +1033,8 @@ kbd {
     pointer-events: none;
 }
 
-/* Gray marker on "design", where the two sides meet. */
-.content .word-mark {
+/* Gray marker highlight. */
+.word-mark {
     --mark: color-mix(in srgb, var(--text) 12%, var(--bg));
     background: linear-gradient(var(--mark) 0 0) center / 100% var(--highlight-h) no-repeat;
     color: var(--text);
